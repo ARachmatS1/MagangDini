@@ -3,424 +3,1392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOP Interaktif: Pengujian Bilangan Asam</title>
+    <title>Sistem Analisis Bilangan Asam | SNI 7128:2015</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --primary: #0f172a;      
-            --secondary: #2563eb;    
-            --accent: #06b6d4;       
-            --success: #10b981;      
-            --warning: #f59e0b;      
-            --danger: #ef4444;       
-            --locked-bg: #f1f5f9;
-            --locked-text: #94a3b8;
-            --glass-bg: rgba(255, 255, 255, 0.85);
-            --border-color: #e2e8f0;
+            /* Light Theme Variables */
+            --bg:            #fafafa;
+            --bg-2:          #f4f4f5;
+            --surface:       #ffffff;
+            --surface-2:     #f8f8f9;
+            --surface-3:     #e4e4e7;
+            --border:        #e4e4e7;
+            --border-subtle: rgba(228, 228, 231, 0.7);
+
+            --rose:          #e11d48;
+            --rose-deep:     #9f1239;
+            --rose-muted:    rgba(225, 29, 72, 0.1);
+            --rose-glow:     rgba(225, 29, 72, 0.15);
+
+            --amber:         #d97706;
+            --amber-muted:   rgba(217, 119, 6, 0.1);
+
+            --success:       #059669;
+            --success-bg:    rgba(5, 150, 105, 0.1);
+            --success-bdr:   rgba(5, 150, 105, 0.3);
+
+            --text:          #18181b;
+            --text-muted:    #52525b;
+            --text-subtle:   #71717a;
+
+            --sh-sm:   0 1px 3px rgba(0,0,0,.08);
+            --sh-md:   0 4px 12px rgba(0,0,0,.05);
+            --sh-lg:   0 10px 30px rgba(0,0,0,.08);
+            --sh-rose: 0 0 20px rgba(225, 29, 72, 0.15);
+            --sh-ok:   0 0 20px rgba(5, 150, 105, 0.15);
+
+            --r-sm:   8px;
+            --r-md:   14px;
+            --r-lg:   22px;
+            --r-xl:   30px;
+            --r-full: 9999px;
         }
+
+        html { scroll-behavior: smooth; }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-            background-size: 24px 24px;
-            margin: 0; padding: 0; color: #334155;
-            display: flex; height: 100vh; overflow: hidden;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
         }
 
-        ::-webkit-scrollbar { width: 8px; }
+        /* Background glow */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse 70% 45% at 15% 8%,  rgba(225,29,72,.06)  0%, transparent 60%),
+                radial-gradient(ellipse 55% 35% at 85% 85%, rgba(217,119,6,.05) 0%, transparent 55%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ─── Scrollbar ─── */
+        ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: var(--r-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--rose); }
 
-        .main-content { flex: 1; overflow-y: auto; padding: 40px; position: relative; scroll-behavior: smooth; }
-
-        /* HEADER & IDENTITAS MINIMALIS */
-        header {
-            max-width: 850px; margin: 0 auto 40px auto;
-            background: var(--glass-bg); backdrop-filter: blur(12px);
-            border: 1px solid white; border-radius: 20px;
-            padding: 30px; text-align: center;
-            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+        /* ─── Particles ─── */
+        #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .particle {
+            position: absolute; top: -5%; opacity: 0;
+            animation: drift linear forwards;
         }
-        .dept-label { font-size: 0.85rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: 2px; }
-        h1 { color: var(--primary); margin: 10px 0 5px 0; font-size: 2.2rem; font-weight: 700; }
-        .univ-text { font-size: 0.95rem; font-weight: 500; color: #64748b; margin-bottom: 20px; }
-        
-        /* Gaya Nama Minimalis */
-        .minimal-author {
-            display: inline-block;
-            font-size: 0.9rem;
-            color: #64748b;
-            background: #f1f5f9;
-            padding: 8px 20px;
-            border-radius: 50px;
-            border: 1px solid #e2e8f0;
+        @keyframes drift {
+            0%   { opacity: 0;   transform: translateY(0) rotate(0deg); }
+            8%   { opacity: .55; }
+            92%  { opacity: .25; }
+            100% { opacity: 0;   transform: translateY(108vh) rotate(380deg); }
         }
-        .minimal-author strong { color: var(--primary); font-weight: 700; }
-        .minimal-author span { color: var(--accent); font-weight: 600; margin-left: 5px; }
 
-        /* PROGRESS BAR */
-        .progress-container { max-width: 850px; margin: 0 auto 40px auto; background: #e2e8f0; border-radius: 10px; height: 8px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
-        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--accent)); width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-
-        /* FLOWCHART WRAPPER */
-        .flowchart-wrapper { max-width: 850px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; position: relative; padding-bottom: 60px; }
-
-        /* NODE */
-        .node {
-            background: white; border: 2px solid white; color: var(--primary);
-            padding: 15px 30px; border-radius: 12px; font-weight: 600; font-size: 1.05rem;
-            text-align: center; min-width: 320px; cursor: pointer;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
-            position: relative; transition: all 0.3s ease; z-index: 2; margin-bottom: 50px;
-            display: flex; align-items: center; justify-content: center; gap: 15px;
+        /* ─── Page wrapper ─── */
+        .page {
+            position: relative; z-index: 1;
+            max-width: 860px; margin: 0 auto;
+            padding: 52px 22px 100px;
         }
-        .node i { font-size: 1.4rem; color: var(--secondary); transition: all 0.3s ease; }
-        .node:hover:not(.locked) { transform: translateY(-3px); box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.15); border-color: var(--secondary); }
-        .node.completed { background: var(--success); color: white; border-color: var(--success); }
-        .node.completed i { color: white; }
-        .node.active-next:not(.completed) { border-color: var(--accent); animation: pulse-border 2s infinite; }
-        
+
+        /* ═══════════════════════════════════════════════
+           HEADER
+        ══════════════════════════════════════════════ */
+        .site-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-xl);
+            padding: 36px 40px 34px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            animation: rise .55s ease both;
+            box-shadow: var(--sh-sm);
+        }
+        .site-header::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--rose-deep), var(--rose), var(--amber), var(--rose), var(--rose-deep));
+            background-size: 280% 100%;
+            animation: shimmer 5s linear infinite;
+        }
+        @keyframes shimmer { to { background-position: -280% 0; } }
+
+        /* faint background grid */
+        .site-header::after {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,0,0,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,.03) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .header-inner {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 28px;
+            align-items: start;
+            position: relative; z-index: 1;
+        }
+
+        .header-badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: .70rem; font-weight: 700; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--rose);
+            background: var(--rose-muted);
+            border: 1px solid rgba(225,29,72,.2);
+            padding: 5px 14px; border-radius: var(--r-full);
+            margin-bottom: 14px;
+        }
+
+        .header-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2.35rem; font-weight: 900;
+            line-height: 1.08; letter-spacing: -.025em;
+            color: var(--text); margin-bottom: 8px;
+        }
+
+        .header-sub {
+            font-size: .875rem; color: var(--text-muted);
+            margin-bottom: 22px; font-weight: 400;
+        }
+
+        .author-chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--surface-2); border: 1px solid var(--border);
+            padding: 7px 16px; border-radius: var(--r-full);
+            font-size: .82rem; font-weight: 600; color: var(--text-muted);
+            transition: .25s ease;
+        }
+        .author-chip:hover { border-color: var(--rose); color: var(--rose); background: var(--surface); }
+        .author-chip i { color: var(--rose); }
+
+        .header-right {
+            display: flex; flex-direction: column;
+            align-items: flex-end; gap: 8px;
+            flex-shrink: 0; position: relative; z-index: 1;
+        }
+
+        .std-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .73rem; font-weight: 700; letter-spacing: .06em;
+            color: var(--amber);
+            background: var(--amber-muted);
+            border: 1px solid rgba(217,119,6,.22);
+            padding: 6px 14px; border-radius: var(--r-md);
+        }
+        .std-year { font-size: .72rem; color: var(--text-subtle); }
+
+        /* ═══════════════════════════════════════════════
+           PROGRESS BAR
+        ══════════════════════════════════════════════ */
+        .progress-bar-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 14px 22px;
+            margin-bottom: 36px;
+            display: flex; align-items: center; gap: 14px;
+            animation: rise .55s ease .1s both;
+            box-shadow: var(--sh-sm);
+        }
+
+        .prog-label {
+            display: flex; align-items: center; gap: 7px;
+            font-size: .73rem; font-weight: 700; letter-spacing: .08em;
+            text-transform: uppercase; color: var(--text-subtle);
+            white-space: nowrap;
+        }
+        .prog-label i { color: var(--rose); }
+
+        .prog-track {
+            flex: 1;
+            background: var(--surface-3);
+            border-radius: var(--r-full);
+            height: 7px; overflow: visible;
+            position: relative;
+        }
+
+        .prog-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--rose-deep), var(--rose));
+            border-radius: var(--r-full);
+            width: 0%;
+            transition: width .9s cubic-bezier(.34,1.56,.64,1);
+            position: relative;
+        }
+        .prog-fill::after {
+            content: '';
+            position: absolute; right: -5px; top: 50%;
+            transform: translateY(-50%);
+            width: 14px; height: 14px; border-radius: 50%;
+            background: var(--rose);
+            border: 2.5px solid var(--surface);
+            box-shadow: var(--sh-rose);
+            transition: right .9s cubic-bezier(.34,1.56,.64,1);
+            opacity: 0;
+        }
+        .prog-fill[style*="width: 0%"]::after { opacity: 0; }
+        .prog-fill:not([style*="width: 0%"])::after { opacity: 1; }
+
+        .prog-pct {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .78rem; font-weight: 700;
+            color: var(--rose); min-width: 38px; text-align: right;
+        }
+
+        .prog-steps {
+            font-size: .74rem; color: var(--text-subtle);
+            white-space: nowrap;
+            padding: 4px 10px; border-radius: var(--r-full);
+            background: var(--surface-2); border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ═══════════════════════════════════════════════
+           FLOWCHART WRAPPER
+        ══════════════════════════════════════════════ */
+        .flowchart {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 0;
+            animation: rise .55s ease .2s both;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── Sequential connector ─── */
+        .seq-connector {
+            width: 2px; height: 38px;
+            background: var(--border);
+            position: relative; flex-shrink: 0;
+            transition: background .5s ease;
+        }
+        .seq-connector::after {
+            content: '';
+            position: absolute; bottom: -5px; left: 50%;
+            transform: translateX(-50%);
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid var(--border);
+            transition: border-top-color .5s ease;
+        }
+        .seq-connector.done { background: var(--success); }
+        .seq-connector.done::after { border-top-color: var(--success); }
+
+        /* ═══════════════════════════════════════════════
+           MAIN NODE (sequential step)
+        ══════════════════════════════════════════════ */
+        .main-node {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 16px 22px;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 16px;
+            position: relative; overflow: hidden;
+            transition: all .3s cubic-bezier(.175,.885,.32,1.275);
+            box-shadow: var(--sh-sm);
+        }
+        .main-node::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 80% 80% at 90% 50%, var(--rose-muted), transparent);
+            opacity: 0; transition: opacity .3s;
+            pointer-events: none;
+        }
+        .main-node:hover:not(.locked)::before { opacity: 1; }
+        .main-node:hover:not(.locked) {
+            border-color: var(--rose);
+            border-left-color: var(--rose);
+            background: var(--surface-2);
+            transform: translateY(-3px);
+            box-shadow: var(--sh-md), var(--sh-rose);
+        }
+
+        .main-node.active-next:not(.completed) {
+            border-left-color: var(--rose);
+            animation: pulse-border 2.2s ease-in-out infinite;
+        }
         @keyframes pulse-border {
-            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
-            70% { box-shadow: 0 0 0 15px rgba(6, 182, 212, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+            0%,100% { box-shadow: none; }
+            50% { box-shadow: 0 0 0 3px var(--rose-muted), var(--sh-rose); }
         }
 
-        .node::after, .branch-wrapper::after { content: ''; position: absolute; width: 3px; height: 50px; background: linear-gradient(to bottom, var(--border-color), var(--border-color)); bottom: -52px; left: 50%; transform: translateX(-50%); z-index: 1; transition: background 0.5s ease; }
-        .node.completed::after { background: var(--success); }
-        .node:last-child::after { display: none; }
-        .node.start { background: var(--primary); color: white; border-radius: 50px; }
-        .node.start i { color: white; }
-        .node.end { background: var(--primary); color: white; border-radius: 50px; }
+        .main-node.completed {
+            border-color: var(--success-bdr) !important;
+            border-left-color: var(--success) !important;
+            background: var(--success-bg) !important;
+        }
+        .main-node.locked {
+            opacity: .45; cursor: not-allowed; pointer-events: none;
+            background: var(--surface-2);
+        }
 
-        /* CABANG */
-        .branch-wrapper { display: flex; gap: 40px; position: relative; margin-bottom: 50px; z-index: 2; }
-        .branch-node { background: white; border: 2px solid white; color: var(--primary); padding: 15px 25px; border-radius: 12px; font-weight: 600; width: 140px; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .branch-node i { font-size: 1.5rem; color: var(--secondary); }
-        .branch-node:hover:not(.locked) { transform: translateY(-3px); box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.15); border-color: var(--secondary); }
-        .branch-node.completed { background: var(--success); color: white; border-color: var(--success); }
-        .branch-node.completed i { color: white; }
-        .branch-node.active-next:not(.completed) { border-color: var(--accent); animation: pulse-border 2s infinite; }
-        .branch-wrapper::before { content: ''; position: absolute; top: -25px; left: 25%; right: 25%; height: 3px; background-color: var(--border-color); z-index: 1; transition: background 0.5s ease; }
-        .branch-wrapper.completed-branch::before, .branch-wrapper.completed-branch::after { background-color: var(--success); }
-        .branch-node::before { content: ''; position: absolute; width: 3px; height: 25px; background-color: var(--border-color); top: -27px; left: 50%; transform: translateX(-50%); transition: background 0.5s ease; }
-        .branch-node.completed::before { background-color: var(--success); }
+        /* Start node */
+        .main-node.start {
+            border-left-color: var(--rose);
+            background: linear-gradient(135deg, var(--surface-2), var(--surface));
+        }
+        .main-node.start .ni-title { color: var(--rose); }
 
-        .locked, .branch-node.locked { background-color: var(--locked-bg) !important; color: var(--locked-text) !important; border-color: var(--border-color) !important; pointer-events: none; box-shadow: none !important; }
-        .locked i { color: var(--locked-text) !important; }
+        /* End node */
+        .main-node.end-n {
+            border-color: var(--success-bdr);
+            border-left-color: var(--success);
+            background: linear-gradient(135deg, var(--success-bg), var(--surface));
+        }
+        .main-node.end-n .ni-title { color: var(--success); }
+        .main-node.end-n .ni-icon { color: var(--success); background: var(--surface); border-color: var(--success-bdr); }
 
-        /* SIDE PANEL */
-        .side-panel { position: fixed; top: 0; right: -600px; width: 500px; height: 100vh; background: var(--glass-bg); backdrop-filter: blur(20px); box-shadow: -10px 0 30px rgba(0,0,0,0.1); border-left: 1px solid white; transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; display: flex; flex-direction: column; }
+        /* Parts inside main-node */
+        .ni-step {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+            color: var(--text-subtle);
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            padding: 3px 9px; border-radius: var(--r-sm);
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .main-node.completed .ni-step {
+            color: var(--success); background: var(--surface); border-color: var(--success-bdr);
+        }
+
+        .ni-icon {
+            width: 40px; height: 40px; flex-shrink: 0;
+            border-radius: var(--r-md);
+            background: var(--surface-2); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .95rem; color: var(--rose);
+            transition: all .3s;
+        }
+        .main-node:hover:not(.locked) .ni-icon { background: var(--rose-muted); border-color: rgba(225,29,72,.28); }
+        .main-node.completed .ni-icon { background: var(--surface); border-color: var(--success-bdr); color: var(--success); }
+
+        .ni-body { flex: 1; min-width: 0; }
+        .ni-title { font-weight: 700; font-size: .97rem; color: var(--text); line-height: 1.25; }
+        .ni-sub   { font-size: .78rem; color: var(--text-subtle); margin-top: 2px; }
+
+        .ni-arrow {
+            display: flex; align-items: center; gap: 5px;
+            font-size: .74rem; font-weight: 700; color: var(--rose);
+            flex-shrink: 0; opacity: 0; transition: opacity .2s;
+        }
+        .main-node:hover:not(.locked) .ni-arrow { opacity: 1; }
+
+        .ni-check {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: var(--success);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: .68rem; flex-shrink: 0;
+            box-shadow: var(--sh-ok);
+            display: none;
+        }
+        .main-node.completed .ni-check { display: flex; }
+        .main-node.completed .ni-arrow { display: none; }
+
+        /* ═══════════════════════════════════════════════
+           PARALLEL / BRANCH SECTION
+        ══════════════════════════════════════════════ */
+        .branch-section {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px dashed var(--border);
+            border-radius: var(--r-lg);
+            padding: 20px 18px 18px;
+            position: relative;
+            transition: border-color .4s;
+        }
+        .branch-section.locked { opacity: .45; pointer-events: none; }
+        .branch-section.done-branch { border-color: var(--success-bdr); }
+
+        .branch-label-pill {
+            position: absolute; top: -11px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 2px 13px;
+            border-radius: var(--r-full);
+            font-size: .65rem; font-weight: 700;
+            letter-spacing: .10em; text-transform: uppercase;
+            color: var(--text-subtle);
+            white-space: nowrap;
+            transition: all .4s;
+            box-shadow: var(--sh-sm);
+        }
+        .branch-section.done-branch .branch-label-pill {
+            color: var(--success);
+            border-color: var(--success-bdr);
+            background: var(--success-bg);
+            box-shadow: none;
+        }
+
+        .branch-grid {
+            display: grid; gap: 12px;
+        }
+        .branch-grid.triple { grid-template-columns: repeat(3,1fr); }
+
+        /* ─── Branch node card ─── */
+        .branch-node {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 2px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 16px 12px;
+            cursor: pointer;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center; gap: 9px;
+            position: relative; overflow: hidden;
+            transition: all .3s cubic-bezier(.175,.885,.32,1.275);
+            box-shadow: var(--sh-sm);
+        }
+        .branch-node:hover:not(.locked) {
+            border-color: var(--rose);
+            border-top-color: var(--rose);
+            background: var(--surface);
+            transform: translateY(-4px);
+            box-shadow: var(--sh-md), var(--sh-rose);
+        }
+        .branch-node.active-next:not(.completed) {
+            border-top-color: var(--rose);
+            animation: pulse-border 2.2s ease-in-out infinite;
+        }
+        .branch-node.completed {
+            border-color: var(--success-bdr) !important;
+            border-top-color: var(--success) !important;
+            background: var(--success-bg) !important;
+        }
+        .branch-node.locked { opacity: .45; cursor: not-allowed; pointer-events: none; background: var(--surface-2); }
+
+        .bn-icon {
+            width: 38px; height: 38px;
+            border-radius: var(--r-md);
+            background: var(--surface-2); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; color: var(--rose);
+            transition: all .3s; flex-shrink: 0;
+        }
+        .branch-node:hover:not(.locked) .bn-icon { background: var(--rose-muted); border-color: rgba(225,29,72,.28); }
+        .branch-node.completed .bn-icon { background: var(--surface); border-color: var(--success-bdr); color: var(--success); }
+
+        .bn-title { font-weight: 700; font-size: .82rem; color: var(--text); line-height: 1.3; }
+        .bn-hint  { font-size: .72rem; color: var(--text-subtle); }
+
+        .bn-check {
+            position: absolute; top: 7px; right: 7px;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--success);
+            display: none; align-items: center; justify-content: center;
+            color: #fff; font-size: .55rem;
+        }
+        .branch-node.completed .bn-check { display: flex; }
+
+        /* ═══════════════════════════════════════════════
+           SIDE PANEL
+        ══════════════════════════════════════════════ */
+        .panel-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            opacity: 0; visibility: hidden;
+            transition: all .4s ease;
+        }
+        .panel-overlay.open { opacity: 1; visibility: visible; }
+
+        .side-panel {
+            position: fixed; top: 0; right: -660px;
+            width: 600px; height: 100vh;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            z-index: 200;
+            display: flex; flex-direction: column;
+            transition: right .5s cubic-bezier(.25,1,.5,1);
+            box-shadow: var(--sh-lg);
+        }
         .side-panel.open { right: 0; }
-        .panel-header { padding: 30px; background: transparent; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
-        .panel-header h2 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
-        .close-btn { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 50%; color: var(--primary); font-size: 1.2rem; cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center;}
-        .close-btn:hover { background: var(--danger); color: white; transform: rotate(90deg); }
-        .panel-content { padding: 30px; flex: 1; overflow-y: auto; }
-        .figure-box { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-        .figure-icon { font-size: 3.5rem; color: var(--secondary); margin-bottom: 15px; }
-        .figure-caption { font-size: 0.9rem; font-style: italic; color: #64748b; font-weight: 500; }
-        .panel-content h4 { color: var(--secondary); font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px; }
-        .panel-content p { font-size: 1.05rem; line-height: 1.7; margin-bottom: 25px; color: #475569; }
-        .alert { padding: 15px 20px; border-radius: 10px; font-size: 0.95rem; margin-bottom: 25px; line-height: 1.6; display: flex; gap: 15px; align-items: flex-start; }
-        .alert i { font-size: 1.2rem; margin-top: 2px; }
-        .alert-warning { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
-        .alert-warning i { color: #ea580c; }
-        .alert-info { background: #f0fdfa; border: 1px solid #ccfbf1; color: #115e59; }
-        .alert-info i { color: #0d9488; }
-        .alert ul { margin: 8px 0 0 0; padding-left: 20px; }
-        .formula-container { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-        .formula-box { font-family: 'Times New Roman', serif; font-size: 1.4rem; text-align: center; margin-bottom: 20px; color: var(--primary); display: flex; justify-content: center; align-items: center; gap: 10px;}
-        .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
-        .numerator { border-bottom: 2px solid var(--primary); padding: 0 8px 5px 8px; }
-        .denominator { padding: 5px 8px 0 8px; }
-        .var-list { font-size: 0.9rem; font-family: 'Plus Jakarta Sans', sans-serif; text-align: left; color: #475569; line-height: 1.8; background: #f8fafc; padding: 15px; border-radius: 8px;}
-        .backdrop { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 999; opacity: 0; transition: opacity 0.3s; }
-        .backdrop.open { display: block; opacity: 1; }
 
-        @media (max-width: 768px) {
+        .panel-hdr {
+            padding: 28px 34px 18px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-hdr-row {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            display: flex; align-items: center; gap: 11px;
+            font-family: 'Fraunces', serif;
+            font-size: 1.25rem; font-weight: 700; color: var(--text);
+        }
+        .panel-title i { color: var(--rose); }
+
+        .panel-close {
+            width: 34px; height: 34px;
+            border-radius: var(--r-md);
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            color: var(--text-muted); font-size: .85rem;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; transition: all .2s;
+        }
+        .panel-close:hover { background: var(--rose); color: #fff; border-color: var(--rose); transform: rotate(90deg); }
+
+        .panel-tabs {
+            display: flex; gap: 4px;
+            background: var(--surface-3);
+            padding: 4px; border-radius: var(--r-md);
+        }
+        .ptab {
+            flex: 1; padding: 8px 14px;
+            border: none; background: transparent;
+            border-radius: var(--r-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .78rem; font-weight: 700;
+            color: var(--text-muted); cursor: pointer;
+            display: flex; align-items: center;
+            justify-content: center; gap: 7px;
+            transition: all .2s;
+        }
+        .ptab:hover { color: var(--text); }
+        .ptab.active { background: var(--surface); color: var(--text); box-shadow: var(--sh-sm); }
+        .ptab.active i { color: var(--rose); }
+
+        .panel-body {
+            flex: 1; overflow-y: auto;
+            padding: 30px 34px;
+        }
+
+        .tab-pane { display: none; animation: fadeUp .3s ease; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Panel inner content */
+        .panel-body h3 {
+            font-family: 'Fraunces', serif;
+            font-size: 1.05rem; font-weight: 700;
+            color: var(--text); margin-bottom: 14px;
+        }
+        .panel-body p {
+            font-size: .88rem; color: var(--text-muted);
+            line-height: 1.75; margin-bottom: 14px;
+        }
+
+        /* Step list */
+        .step-ol {
+            list-style: none;
+            display: flex; flex-direction: column; gap: 9px;
+            margin-bottom: 20px;
+        }
+        .step-ol li {
+            display: flex; align-items: flex-start; gap: 11px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 14px; border-radius: var(--r-md);
+            font-size: .86rem; color: var(--text-muted); line-height: 1.5;
+        }
+        .step-ol li strong { color: var(--text); }
+
+        .sn {
+            width: 20px; height: 20px; flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--rose-muted);
+            border: 1px solid rgba(225,29,72,.22);
+            color: var(--rose);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .62rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            margin-top: 1px;
+        }
+
+        /* Info blocks */
+        .ib {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--rose);
+            border-radius: var(--r-md);
+            padding: 12px 15px;
+            font-size: .85rem; color: var(--text-muted);
+            margin-bottom: 14px; line-height: 1.6;
+        }
+        .ib strong { color: var(--text); }
+        .ib.warn  { border-left-color: var(--amber); background: rgba(217,119,6,.07); }
+        .ib.ok    { border-left-color: var(--success); background: var(--success-bg); }
+        .ib.red   { border-left-color: #ef4444; background: rgba(239,68,68,.06); }
+
+        /* Formula block */
+        .formula {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 14px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .95rem; color: var(--rose);
+            text-align: center; letter-spacing: .03em;
+            margin: 14px 0;
+        }
+
+        /* Material grid */
+        .mat-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 8px; margin-bottom: 14px;
+        }
+        .mat-item {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 11px; border-radius: var(--r-sm);
+            font-size: .80rem; color: var(--text-muted);
+        }
+        .mat-item i { color: var(--rose); font-size: .82rem; flex-shrink: 0; }
+
+        /* Image */
+        .img-wrap {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg); overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .img-wrap img { width: 100%; height: 210px; object-fit: cover; display: block; }
+        .img-cap {
+            padding: 11px 15px;
+            font-size: .76rem; color: var(--text-subtle);
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* ═══════════════════════════════════════════════
+           TOAST
+        ══════════════════════════════════════════════ */
+        .toast {
+            position: fixed; bottom: -70px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 2px solid var(--rose);
+            color: var(--text);
+            padding: 11px 22px; border-radius: var(--r-full);
+            box-shadow: var(--sh-lg);
+            font-size: .82rem; font-weight: 700;
+            display: flex; align-items: center; gap: 9px;
+            z-index: 9999;
+            transition: bottom .5s cubic-bezier(.175,.885,.32,1.275);
+            pointer-events: none; white-space: nowrap;
+        }
+        .toast i { color: var(--rose); }
+        .toast.show { bottom: 30px; }
+
+        /* ═══════════════════════════════════════════════
+           FOOTER
+        ══════════════════════════════════════════════ */
+        .site-footer {
+            margin-top: 80px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-xl);
+            padding: 36px 36px 26px;
+            position: relative; overflow: hidden;
+            box-shadow: var(--sh-sm);
+        }
+        .site-footer::after {
+            content: '';
+            position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--rose), var(--amber), var(--rose), transparent);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 36px; align-items: start;
+            margin-bottom: 28px;
+        }
+
+        .footer-sec-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .62rem; font-weight: 700;
+            letter-spacing: .12em; text-transform: uppercase;
+            color: var(--text-subtle); margin-bottom: 14px;
+        }
+
+        .footer-inst { margin-bottom: 12px; }
+        .footer-inst-name { font-size: .86rem; font-weight: 700; color: var(--text); display: block; margin-bottom: 1px; }
+        .footer-inst-dept { font-size: .76rem; color: var(--text-muted); }
+
+        .footer-center {
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            padding: 22px 24px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+        }
+
+        .footer-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid rgba(225,29,72,.28);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .95rem; font-weight: 700; color: var(--rose);
+            margin-bottom: 10px; cursor: pointer;
+            transition: all .3s; user-select: none;
+            box-shadow: var(--sh-sm);
+        }
+        .footer-avatar:hover { transform: scale(1.06); box-shadow: var(--sh-rose); }
+
+        .footer-name { font-weight: 700; font-size: .9rem; color: var(--text); margin-bottom: 2px; }
+        .footer-nim {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem; color: var(--text-subtle); margin-bottom: 14px;
+        }
+
+        .footer-socials { display: flex; gap: 8px; }
+        .soc-btn {
+            width: 32px; height: 32px; border-radius: var(--r-sm);
+            background: var(--surface); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); text-decoration: none;
+            font-size: .8rem; transition: all .2s;
+            box-shadow: var(--sh-sm);
+        }
+        .soc-btn:hover { background: var(--rose); color: #fff; border-color: var(--rose); transform: translateY(-2px); }
+
+        .footer-right { text-align: right; }
+        .footer-adv { margin-bottom: 12px; }
+        .footer-adv-name { font-size: .86rem; font-weight: 700; color: var(--text); display: block; }
+        .footer-adv-role { font-size: .76rem; color: var(--text-muted); }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 16px; text-align: center;
+            font-size: .74rem; color: var(--text-subtle);
+        }
+
+        /* ═══════════════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════════════ */
+        @media (max-width: 660px) {
+            .page { padding: 28px 14px 80px; }
+            .site-header { padding: 26px 22px 22px; }
+            .header-inner { grid-template-columns: 1fr; }
+            .header-right { align-items: flex-start; }
+            .header-title { font-size: 1.75rem; }
             .side-panel { width: 100%; right: -100%; }
-            .node { min-width: 260px; font-size: 0.95rem; }
-            .branch-wrapper { gap: 20px; }
-            .branch-node { width: 110px; font-size: 0.9rem; }
-            header { padding: 20px; }
-            h1 { font-size: 1.5rem; }
-            .minimal-author { font-size: 0.8rem; padding: 6px 15px; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-right { text-align: left; }
+            .branch-grid.triple { grid-template-columns: 1fr; }
+            .mat-grid { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            .side-panel, .panel-overlay, .toast, #particles { display: none !important; }
+            body { background: #fff; color: #111; }
         }
     </style>
 </head>
 <body>
 
-    <div class="main-content" id="mainContent">
-        <header>
-            <div class="dept-label"><i class="fa-solid fa-flask"></i> Laboratorium Analitik Terpadu</div>
-            <h1>SOP Titrasi Alkalimetri</h1>
-            <div class="univ-text">Penentuan Bilangan Asam pada Sampel Minyak</div>
-            
-            <div class="minimal-author">
-                Disusun oleh: <strong>Dian Okti Sulistiowati</strong> (23030234099) &bull; <span>Kimia, Universitas Surabaya</span>
-            </div>
-        </header>
+<div id="particles"></div>
 
-        <div class="progress-container">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
+<div class="page">
 
-        <div class="flowchart-wrapper">
-            <div class="node start active-next" id="step-0" onclick="unlockStep1()"><i class="fa-solid fa-power-off"></i> MULAI PENGUJIAN</div>
-            <div class="branch-wrapper locked" id="step-1-container">
-                <div class="branch-node locked" id="step-1a" onclick="openPanel('step-1a', null)"><i class="fa-solid fa-microscope"></i> Persiapan<br>Alat</div>
-                <div class="branch-node locked" id="step-1b" onclick="openPanel('step-1b', null)"><i class="fa-solid fa-vial"></i> Persiapan<br>Bahan</div>
+    <header class="site-header">
+        <div class="header-inner">
+            <div>
+                <div class="header-badge">
+                    <i class="fa-solid fa-microscope"></i>
+                    Modul Laboratorium Interaktif
+                </div>
+                <h1 class="header-title">Sistem Analisis Digital<br>Bilangan Asam</h1>
+                <p class="header-sub">Standar Nasional Indonesia SNI 7128:2015 — Prosedur Titrasi Alkalimetri</p>
+                <div class="author-chip">
+                    <i class="fa-solid fa-circle-user"></i>
+                    Dian Okti Sulistiowati (DOS)
+                </div>
             </div>
-            <div class="node locked" id="step-2" onclick="openPanel('step-2', 'step-3')"><i class="fa-solid fa-scale-balanced"></i> Penimbangan Sampel</div>
-            <div class="node locked" id="step-3" onclick="openPanel('step-3', 'step-4')"><i class="fa-solid fa-droplet"></i> Pelarutan dengan Etanol</div>
-            <div class="node locked" id="step-4" onclick="openPanel('step-4', 'step-5')"><i class="fa-solid fa-eye-dropper"></i> Penambahan Indikator (PP)</div>
-            <div class="node locked" id="step-5" onclick="openPanel('step-5', 'step-6')"><i class="fa-solid fa-fill-drip"></i> Titrasi Alkalimetri (KOH)</div>
-            <div class="node locked" id="step-6" onclick="openPanel('step-6', 'step-7')"><i class="fa-solid fa-bullseye"></i> Titik Akhir Titrasi</div>
-            <div class="node locked" id="step-7" onclick="openPanel('step-7', 'step-8')"><i class="fa-solid fa-calculator"></i> Kalkulasi Bilangan Asam</div>
-            <div class="node locked" id="step-8" onclick="openPanel('step-8', 'step-9')"><i class="fa-solid fa-chart-line"></i> Interpretasi Hasil Analisis</div>
-            <div class="node end locked" id="step-9"><i class="fa-solid fa-check-double"></i> ANALISIS SELESAI</div>
+            <div class="header-right">
+                <div class="std-pill">SNI 7128:2015</div>
+            </div>
         </div>
+    </header>
+
+    <div class="progress-bar-wrap">
+        <div class="prog-label"><i class="fa-solid fa-chart-line"></i> Progres</div>
+        <div class="prog-track">
+            <div class="prog-fill" id="progressBar"></div>
+        </div>
+        <div class="prog-pct" id="progressText">0%</div>
+        <div class="prog-steps" id="stepCounter">0 / 12</div>
     </div>
 
-    <div class="backdrop" id="backdrop" onclick="closePanel()"></div>
+    <div class="flowchart" id="flowchart">
 
-    <div class="side-panel" id="sidePanel">
-        <div class="panel-header">
-            <h2 id="panelTitle"><i class="fa-solid fa-flask"></i> Tahap Pengujian</h2>
-            <button class="close-btn" onclick="closePanel()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="panel-content">
-            <div class="figure-box">
-                <div class="figure-icon" id="panelIcon"><i class="fa-solid fa-image"></i></div>
-                <div id="panelImgText" class="figure-caption">Visualisasi Alat/Bahan</div>
+        <div class="main-node start active-next" id="step-0"
+             onclick="handleStart()">
+            <div class="ni-icon"><i class="fa-solid fa-play"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Mulai Pengujian</div>
+                <div class="ni-sub">Klik untuk membuka alur analisis</div>
             </div>
-            <div id="panelBody"></div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i> Mulai</div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-0"></div>
+
+        <div class="branch-section locked" id="step-1-wrapper">
+            <div class="branch-label-pill" id="bl-1">Langkah Paralel — Selesaikan Ketiganya</div>
+            <div class="branch-grid triple">
+                <div class="branch-node locked" id="step-1a" onclick="openPanel('step-1a')">
+                    <div class="bn-check"><i class="fa-solid fa-check"></i></div>
+                    <div class="bn-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div class="bn-title">Lembar Pengujian</div>
+                    <div class="bn-hint">Dokumentasi sampel</div>
+                </div>
+                <div class="branch-node locked" id="step-1b" onclick="openPanel('step-1b')">
+                    <div class="bn-check"><i class="fa-solid fa-check"></i></div>
+                    <div class="bn-icon"><i class="fa-solid fa-flask-vial"></i></div>
+                    <div class="bn-title">Persiapan Bahan</div>
+                    <div class="bn-hint">Bahan kimia yang diperlukan</div>
+                </div>
+                <div class="branch-node locked" id="step-1c" onclick="openPanel('step-1c')">
+                    <div class="bn-check"><i class="fa-solid fa-check"></i></div>
+                    <div class="bn-icon"><i class="fa-solid fa-toolbox"></i></div>
+                    <div class="bn-title">Persiapan Alat</div>
+                    <div class="bn-hint">Alat laboratorium</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="seq-connector" id="conn-1"></div>
+
+        <div class="main-node locked" id="step-2"
+             onclick="unlockStep('step-3','step-2'); openPanel('step-2')">
+            <div class="ni-step">02</div>
+            <div class="ni-icon"><i class="fa-solid fa-flask"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Pembuatan Larutan KOH 0,1 N</div>
+                <div class="ni-sub">Kalibrasi titran utama</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-2"></div>
+
+        <div class="main-node locked" id="step-3"
+             onclick="unlockStep('step-4','step-3'); openPanel('step-3')">
+            <div class="ni-step">03</div>
+            <div class="ni-icon"><i class="fa-solid fa-atom"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Pembuatan Larutan KHP 0,1 N</div>
+                <div class="ni-sub">Standar primer untuk standarisasi</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-3"></div>
+
+        <div class="main-node locked" id="step-4"
+             onclick="unlockStep('step-5','step-4'); openPanel('step-4')">
+            <div class="ni-step">04</div>
+            <div class="ni-icon"><i class="fa-solid fa-droplet"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Pembuatan Indikator PP 1%</div>
+                <div class="ni-sub">Phenolphthalein dalam etanol</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-4"></div>
+
+        <div class="main-node locked" id="step-5"
+             onclick="unlockStep('step-6','step-5'); openPanel('step-5')">
+            <div class="ni-step">05</div>
+            <div class="ni-icon"><i class="fa-solid fa-vial"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Pembuatan Larutan IPA + Toluene 1:1</div>
+                <div class="ni-sub">Pelarut campuran untuk titrasi</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-5"></div>
+
+        <div class="main-node locked" id="step-6"
+             onclick="unlockStep('step-7','step-6'); openPanel('step-6')">
+            <div class="ni-step">06</div>
+            <div class="ni-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Standarisasi KOH dengan KHP</div>
+                <div class="ni-sub">Penentuan normalitas KOH aktual</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-6"></div>
+
+        <div class="main-node locked" id="step-7"
+             onclick="unlockStep('step-8','step-7'); openPanel('step-7')">
+            <div class="ni-step">07</div>
+            <div class="ni-icon"><i class="fa-solid fa-droplet-slash"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Titrasi Larutan Blanko</div>
+                <div class="ni-sub">Koreksi volume pelarut</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-7"></div>
+
+        <div class="main-node locked" id="step-8"
+             onclick="unlockStep('step-end','step-8'); openPanel('step-8')">
+            <div class="ni-step">08</div>
+            <div class="ni-icon"><i class="fa-solid fa-eye-dropper"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Titrasi Sampel</div>
+                <div class="ni-sub">Pengujian minyak goreng</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="seq-connector" id="conn-8"></div>
+
+        <div class="main-node end-n locked" id="step-end"
+             onclick="openPanel('step-end')">
+            <div class="ni-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+            <div class="ni-body">
+                <div class="ni-title">Hasil Angka Asam</div>
+                <div class="ni-sub">Interpretasi nilai &amp; kesimpulan analisis</div>
+            </div>
+            <div class="ni-arrow"><i class="fa-solid fa-arrow-right"></i> Lihat</div>
+            <div class="ni-check"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+    </div><footer class="site-footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-sec-title">Kolaborasi Institusi</div>
+                <div class="footer-inst">
+                    <span class="footer-inst-name">Universitas Negeri Surabaya</span>
+                    <span class="footer-inst-dept">S1 Kimia, FMIPA</span>
+                </div>
+                <div class="footer-inst">
+                    <span class="footer-inst-name">Institut Teknologi Sepuluh Nopember</span>
+                    <span class="footer-inst-dept">Lab. Energi &amp; Lingkungan, Pusat Penelitian</span>
+                </div>
+            </div>
+
+            <div class="footer-center">
+                <div class="footer-sec-title" style="margin-bottom:10px;">Analis Data</div>
+                <div class="footer-avatar">DOS</div>
+                <div class="footer-name">Dian Okti Sulistiowati</div>
+                <div class="footer-nim">NIM. [Isi NIM Anda]</div>
+                <div class="footer-socials">
+                    <a href="#" class="soc-btn"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="#" class="soc-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="soc-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-right">
+                <div class="footer-sec-title">Dewan Pembimbing</div>
+                <div class="footer-adv">
+                    <span class="footer-adv-name">[Nama Dosen Pembimbing], M.Si.</span>
+                    <span class="footer-adv-role">Pembimbing Kampus — UNESA</span>
+                </div>
+                <div class="footer-adv">
+                    <span class="footer-adv-name">[Nama Pembimbing Lapangan], M.T.</span>
+                    <span class="footer-adv-role">Pembimbing Lapangan — ITS</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Dian Okti Sulistiowati · Sistem Analisis Digital Bilangan Asam · SNI 7128:2015
+        </div>
+    </footer>
+
+</div><div class="panel-overlay" id="backdrop" onclick="closePanel()"></div>
+
+<div class="side-panel" id="sidePanel">
+    <div class="panel-hdr">
+        <div class="panel-hdr-row">
+            <div class="panel-title" id="panelTitle">
+                <i class="fa-solid fa-flask"></i> Modul Analisis
+            </div>
+            <button class="panel-close" onclick="closePanel()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="panel-tabs">
+            <button class="ptab active" onclick="switchTab('teori',this)">
+                <i class="fa-solid fa-book-open"></i> Instruksi
+            </button>
+            <button class="ptab" onclick="switchTab('alat',this)">
+                <i class="fa-solid fa-image"></i> Gambar
+            </button>
         </div>
     </div>
+    <div class="panel-body">
+        <div id="tab-teori" class="tab-pane active"></div>
+        <div id="tab-alat"  class="tab-pane"></div>
+    </div>
+</div>
 
-    <script>
-        const totalSteps = 8;
-        let unlockedSteps = new Set(['step-0']);
+<div class="toast" id="secretToast">
+    <i class="fa-solid fa-heart"></i> Rahasia Ditemukan! Semangat Analisis Data!
+</div>
 
-        const dataAkademik = {
-            'step-1a': {
-                title: 'Persiapan Instrumen', icon: '<i class="fa-solid fa-microscope"></i>',
-                imgText: 'Gambar 1. Set Buret, Erlenmeyer, dan Neraca Analitik.',
-                body: `<h4><i class="fa-solid fa-clipboard-check"></i> Prinsip Kerja</h4>
-                       <p>Menyiapkan instrumen gelas kuantitatif dan neraca presisi yang telah diverifikasi kelayakannya untuk meminimalisir ralat sistematik.</p>
-                       <div class="alert alert-warning">
-                           <i class="fa-solid fa-triangle-exclamation"></i>
-                           <div><strong>Perhatian Kritis:</strong>
-                               <ul>
-                                   <li>Pastikan buret bebas gelembung udara pada ujung kran.</li>
-                                   <li>Neraca analitik harus dalam keadaan <em>waterpass</em> sebelum zeroing.</li>
-                               </ul>
-                           </div>
-                       </div>`
-            },
-            'step-1b': {
-                title: 'Persiapan Reagensia', icon: '<i class="fa-solid fa-vial"></i>',
-                imgText: 'Gambar 2. Larutan KOH baku, Etanol netral, Indikator PP.',
-                body: `<h4><i class="fa-solid fa-flask-vial"></i> Spesifikasi Reagen</h4>
-                       <p>Memastikan kemurnian dan konsentrasi titran serta pelarut sesuai metode standar.</p>
-                       <div class="alert alert-warning">
-                           <i class="fa-solid fa-triangle-exclamation"></i>
-                           <div><strong>Peringatan Mutu:</strong>
-                               <ul>
-                                   <li>Titran KOH (0,1 N) <strong>wajib distandarisasi</strong> menggunakan Asam Oksalat.</li>
-                                   <li>Etanol harus dinetralkan agar tidak menyebabkan bias titrasi karena sifat asam bawaan pelarut.</li>
-                               </ul>
-                           </div>
-                       </div>`
-            },
-            'step-2': {
-                title: 'Penimbangan Sampel', icon: '<i class="fa-solid fa-scale-balanced"></i>',
-                imgText: 'Gambar 3. Penimbangan sampel minyak ke dalam Erlenmeyer.',
-                body: `<h4><i class="fa-solid fa-list-ol"></i> Prosedur Kerja</h4>
-                       <p>Menimbang sejumlah sampel (Umumnya ± 1,0 - 5,0 gram) secara kuantitatif ke dalam labu Erlenmeyer 250 mL.</p>
-                       <div class="alert alert-info">
-                           <i class="fa-solid fa-circle-info"></i>
-                           <div><strong>Parameter Kritis:</strong><br>
-                           Massa sampel dicatat sebagai variabel <strong>(W)</strong> dengan ketelitian 4 angka desimal (0,0001 g).</div>
-                       </div>`
-            },
-            'step-3': {
-                title: 'Pelarutan Sampel', icon: '<i class="fa-solid fa-droplet"></i>',
-                imgText: 'Gambar 4. Penambahan 50 mL etanol netral panas.',
-                body: `<h4><i class="fa-solid fa-atom"></i> Prinsip Kelarutan</h4>
-                       <p>Minyak bersifat non-polar, sedangkan KOH larut dalam air (polar). Etanol netral ditambahkan untuk mengekstraksi Asam Lemak Bebas (ALB) agar dapat bereaksi secara homogen.</p>
-                       <p>Gunakan <em>magnetic stirrer</em> atau goyangkan perlahan hingga sampel melarut sempurna.</p>`
-            },
-            'step-4': {
-                title: 'Indikator Fenolftalein', icon: '<i class="fa-solid fa-eye-dropper"></i>',
-                imgText: 'Gambar 5. Penambahan 3 tetes Indikator PP 1%.',
-                body: `<h4><i class="fa-solid fa-tint"></i> Kimia Indikator</h4>
-                       <p>Indikator Fenolftalein (PP) ditambahkan ke dalam larutan analit. Trayek pH indikator PP berada pada rentang <strong>8.2 (tidak berwarna) hingga 10.0 (merah muda)</strong>.</p>`
-            },
-            'step-5': {
-                title: 'Titrasi Alkalimetri', icon: '<i class="fa-solid fa-fill-drip"></i>',
-                imgText: 'Gambar 6. Proses penitrasian drop-by-drop.',
-                body: `<h4><i class="fa-solid fa-bolt"></i> Reaksi Netralisasi</h4>
-                       <p>Larutan dititrasi perlahan menggunakan KOH 0,1 N tersandarisasi sambil terus dihomogenkan.</p>
-                       <div class="alert alert-info">
-                           <i class="fa-solid fa-book-journal-whills"></i>
-                           <div><strong>Persamaan Reaksi Stoikiometri:</strong><br>
-                           R-COOH<sub>(aq)</sub> + KOH<sub>(aq)</sub> &rarr; R-COOK<sub>(aq)</sub> + H<sub>2</sub>O<sub>(l)</sub></div>
-                       </div>`
-            },
-            'step-6': {
-                title: 'Titik Akhir Titrasi', icon: '<i class="fa-solid fa-bullseye"></i>',
-                imgText: 'Gambar 7. Perubahan warna menjadi merah muda stabil.',
-                body: `<h4><i class="fa-solid fa-flag-checkered"></i> Kriteria End Point</h4>
-                       <p>Titrasi dihentikan seketika saat terjadi perubahan warna larutan dari bening/kekuningan menjadi <strong>merah muda pucat yang persisten</strong> (stabil minimal 30 detik).</p>
-                       <div class="alert alert-warning">
-                           <i class="fa-solid fa-triangle-exclamation"></i>
-                           <div><strong>Potensi Ralat:</strong>
-                               <ul>
-                                   <li><em>Over-titration</em> (warna terlampau pekat).</li>
-                                   <li>Kesalahan paralaks saat membaca meniskus buret.</li>
-                               </ul>
-                           </div>
-                       </div>`
-            },
-            'step-7': {
-                title: 'Kalkulasi Bilangan Asam', icon: '<i class="fa-solid fa-calculator"></i>',
-                imgText: 'Gambar 8. Penurunan rumus kuantitatif.',
-                body: `<h4><i class="fa-solid fa-square-root-variable"></i> Rumus Ekivalensi</h4>
-                       <div class="formula-container">
-                           <div class="formula-box">
-                               Bilangan Asam = 
-                               <div class="fraction">
-                                   <div class="numerator">V &times; N &times; 56,1</div>
-                                   <div class="denominator">W</div>
-                               </div>
-                           </div>
-                           <div class="var-list">
-                               <strong>Keterangan:</strong><br>
-                               <i class="fa-solid fa-caret-right"></i> <strong>V</strong> = Volume titran KOH terpakai (mL)<br>
-                               <i class="fa-solid fa-caret-right"></i> <strong>N</strong> = Normalitas presisi KOH (N)<br>
-                               <i class="fa-solid fa-caret-right"></i> <strong>W</strong> = Massa sampel (gram)<br>
-                               <i class="fa-solid fa-caret-right"></i> <strong>56,1</strong> = Berat Molekul KOH (mg/mEq)
-                           </div>
-                       </div>`
-            },
-            'step-8': {
-                title: 'Interpretasi Data', icon: '<i class="fa-solid fa-chart-line"></i>',
-                imgText: 'Gambar 9. Kesesuaian mutu SNI.',
-                body: `<h4><i class="fa-solid fa-magnifying-glass-chart"></i> Analisis Kesimpulan</h4>
-                       <p>Bilangan Asam merepresentasikan jumlah miligram KOH yang dibutuhkan untuk menetralkan asam lemak bebas dalam 1 gram minyak.</p>
-                       <p><strong>Signifikansi:</strong> Semakin tinggi nilainya, semakin parah tingkat hidrolisis trigliserida (ketengikan). Ini menandakan penurunan kualitas minyak yang tidak memenuhi standar mutu.</p>`
+<script>
+/* ═══════════════════════════
+   DATABASE
+═══════════════════════════ */
+const DB = {
+    'step-1a': {
+        icon: 'fa-clipboard-list', title: 'Lembar Pengujian',
+        teori: `<p>Mengisi biodata sampel dengan lengkap untuk dokumentasi laboratorium yang terstandar.</p>
+               <div class="ib">
+                <strong><i class="fa-solid fa-file-signature"></i> Biodata Sampel Pengujian</strong>
+                <table style="width: 100%; margin-top: 8px; font-size: 0.85rem; border-collapse: collapse;">
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Kode Sampel</td> <td>: MG-260419</td></tr>
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Nama Sampel</td> <td>: Minyak Goreng Kelapa Sawit</td></tr>
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Jenis Uji</td> <td>: Analisis Angka Asam</td></tr>
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Metode Uji</td> <td>: Titrasi Alkalimetri (SNI 7128:2015)</td></tr>
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Nama Analis</td> <td>: DOS</td></tr>
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Tgl. Mulai</td> <td>: 19 April 2026</td></tr>
+                    <tr><td style="padding: 4px 0; color: var(--text-subtle);">Tgl. Selesai</td> <td>: 19 April 2026</td></tr>
+                </table>
+            </div> 
+        <div class="ib">
+                    <strong><i class="fa-solid fa-circle-info"></i> Informasi Penting</strong><br>
+                    Inisial nama: <strong>Dian Okti Sulistiowati</strong> → <strong>DOS</strong>
+                </div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Lembar+Pengujian" alt="Lembar Pengujian"><div class="img-cap">Formulir Biodata Sampel Laboratorium</div></div>`
+    },
+    'step-1b': {
+        icon: 'fa-flask-vial', title: 'Persiapan Bahan',
+        teori: `<h3>Bahan Kimia yang Diperlukan</h3>
+                <div class="mat-grid">
+                    <div class="mat-item"><i class="fa-solid fa-flask"></i> Potassium Hydroxide (KOH)</div>
+                    <div class="mat-item"><i class="fa-solid fa-flask"></i> KHP (Kalium Hidrogen Ftalat)</div>
+                    <div class="mat-item"><i class="fa-solid fa-droplet"></i> Phenolphthalein (PP)</div>
+                    <div class="mat-item"><i class="fa-solid fa-wine-bottle"></i> Ethanol 95%</div>
+                    <div class="mat-item"><i class="fa-solid fa-vial"></i> Isopropil Alkohol (IPA)</div>
+                    <div class="mat-item"><i class="fa-solid fa-vial-circle-check"></i> Toluene</div>
+                    <div class="mat-item"><i class="fa-solid fa-droplet"></i> Aquadest</div>
+                    <div class="mat-item"><i class="fa-solid fa-oil-can"></i> Sampel Minyak Goreng</div>
+                </div>
+                <div class="ib warn"><strong><i class="fa-solid fa-triangle-exclamation"></i> MSDS Warning</strong><br>KOH sangat korosif. Toluene &amp; IPA mudah terbakar. Gunakan APD lengkap.</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Bahan+Kimia" alt="Bahan Kimia"><div class="img-cap">Visualisasi Bahan Kimia Laboratorium</div></div>`
+    },
+    'step-1c': {
+        icon: 'fa-toolbox', title: 'Persiapan Alat',
+        teori: `<h3>Alat Laboratorium yang Diperlukan</h3>
+                <div class="mat-grid">
+                    <div class="mat-item"><i class="fa-solid fa-prescription-bottle-medical"></i> Buret 50 mL</div>
+                    <div class="mat-item"><i class="fa-solid fa-grip-vertical"></i> Klem dan Statif</div>
+                    <div class="mat-item"><i class="fa-solid fa-flask"></i> Erlenmeyer 250 mL</div>
+                    <div class="mat-item"><i class="fa-solid fa-scale-balanced"></i> Neraca Analitik</div>
+                    <div class="mat-item"><i class="fa-solid fa-syringe"></i> Pipet Volumetrik</div>
+                    <div class="mat-item"><i class="fa-solid fa-flask-vial"></i> Labu Ukur 100 &amp; 1000 mL</div>
+                    <div class="mat-item"><i class="fa-solid fa-prescription-bottle"></i> Gelas Ukur</div>
+                    <div class="mat-item"><i class="fa-solid fa-glass-water"></i> Beaker Glass</div>
+                    <div class="mat-item"><i class="fa-solid fa-eye-dropper"></i> Pipet Tetes</div>
+                    <div class="mat-item"><i class="fa-solid fa-circle"></i> Kaca Arloji</div>
+                </div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Peralatan+Gelas" alt="Peralatan Lab"><div class="img-cap">Peralatan Gelas dan Instrumen Laboratorium</div></div>`
+    },
+    'step-2': {
+        icon: 'fa-flask', title: 'Pembuatan Larutan KOH 0,1 N',
+        teori: `<h3>Prosedur Pembuatan</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Timbang KOH sebanyak <strong>6 gram</strong> menggunakan kaca arloji</li>
+                    <li><span class="sn">2</span>Masukkan ke dalam beaker glass, larutkan dengan aquadest</li>
+                    <li><span class="sn">3</span>Pindahkan ke labu ukur <strong>1000 mL</strong></li>
+                    <li><span class="sn">4</span>Bilas beaker glass hingga <strong>3×</strong> dengan aquadest</li>
+                    <li><span class="sn">5</span>Tambahkan aquadest hingga tanda batas <strong>1000 mL</strong></li>
+                    <li><span class="sn">6</span>Kocok homogen</li>
+                </ol>
+                <div class="ib ok"><strong>Hasil:</strong> Larutan KOH 0,1 N siap untuk standarisasi</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Larutan+KOH+0%2C1+N" alt="Larutan KOH"><div class="img-cap">Pembuatan Larutan KOH 0,1 N</div></div>`
+    },
+    'step-3': {
+        icon: 'fa-atom', title: 'Pembuatan Larutan KHP 0,1 N',
+        teori: `<h3>Prosedur Pembuatan</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Timbang KHP sebanyak <strong>2 gram</strong> menggunakan kaca arloji</li>
+                    <li><span class="sn">2</span>Masukkan ke dalam beaker glass, larutkan dengan aquadest</li>
+                    <li><span class="sn">3</span>Pindahkan ke labu ukur <strong>100 mL</strong></li>
+                    <li><span class="sn">4</span>Bilas beaker glass hingga <strong>3×</strong> dengan aquadest</li>
+                    <li><span class="sn">5</span>Tambahkan aquadest ad <strong>100 mL</strong>, kocok homogen</li>
+                    <li><span class="sn">6</span>Hitung konsentrasi menggunakan rumus</li>
+                </ol>
+                <div class="formula">N = (massa / BM) × (1000 / V)</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Larutan+KHP+0%2C1+N" alt="Larutan KHP"><div class="img-cap">Pembuatan Larutan KHP 0,1 N</div></div>`
+    },
+    'step-4': {
+        icon: 'fa-droplet', title: 'Pembuatan Indikator PP 1%',
+        teori: `<h3>Prosedur Pembuatan</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Timbang PP sebanyak <strong>0,5 gram</strong> dengan kaca arloji</li>
+                    <li><span class="sn">2</span>Masukkan ke dalam beaker glass</li>
+                    <li><span class="sn">3</span>Larutkan dengan <strong>25 mL ethanol</strong>, aduk hingga jernih</li>
+                    <li><span class="sn">4</span>Tambahkan <strong>25 mL aquadest</strong></li>
+                    <li><span class="sn">5</span>Homogenkan kembali</li>
+                </ol>
+                <div class="ib ok"><strong>Hasil:</strong> Indikator PP 1% siap digunakan (total vol. 50 mL)</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Indikator+PP+1%25" alt="Indikator PP"><div class="img-cap">Pembuatan Indikator Phenolphthalein 1%</div></div>`
+    },
+    'step-5': {
+        icon: 'fa-vial', title: 'Pembuatan Larutan IPA + Toluene 1:1',
+        teori: `<h3>Prosedur Pembuatan</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Ambil IPA sebanyak <strong>500 mL</strong></li>
+                    <li><span class="sn">2</span>Masukkan ke dalam labu ukur 1000 mL</li>
+                    <li><span class="sn">3</span>Ambil Toluene sebanyak <strong>500 mL</strong></li>
+                    <li><span class="sn">4</span>Gabungkan dalam labu ukur yang sama, homogenkan</li>
+                </ol>
+                <div class="ib warn"><strong><i class="fa-solid fa-fire"></i> Keselamatan Kerja</strong><br>Kedua bahan sangat mudah terbakar. Lakukan di dalam lemari asam!</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Pelarut+IPA+%2B+Toluene" alt="Pelarut Campuran"><div class="img-cap">Campuran Pelarut IPA dan Toluene 1:1</div></div>`
+    },
+    'step-6': {
+        icon: 'fa-scale-balanced', title: 'Standarisasi KOH dengan KHP',
+        teori: `<h3>Prosedur Standarisasi</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Ambil larutan KHP <strong>25 mL</strong> dengan pipet volume</li>
+                    <li><span class="sn">2</span>Masukkan ke dalam Erlenmeyer 250 mL</li>
+                    <li><span class="sn">3</span>Tambahkan <strong>5 tetes</strong> indikator PP</li>
+                    <li><span class="sn">4</span>Titrasi dengan KOH 0,1 N hingga berwarna <strong>merah muda (pink)</strong></li>
+                    <li><span class="sn">5</span>Ulangi titrasi <strong>2 kali (duplo)</strong></li>
+                    <li><span class="sn">6</span>Catat volume KOH dan hitung normalitas, ambil rata-rata</li>
+                </ol>
+                <div class="formula">N<sub>KOH</sub> = (V<sub>KHP</sub> × N<sub>KHP</sub>) / V<sub>KOH</sub></div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Standarisasi+KOH" alt="Standarisasi"><div class="img-cap">Proses Titrasi Standarisasi</div></div>`
+    },
+    'step-7': {
+        icon: 'fa-droplet-slash', title: 'Titrasi Larutan Blanko',
+        teori: `<h3>Prosedur Titrasi Blanko</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Ambil <strong>125 mL</strong> campuran pelarut IPA + Toluene</li>
+                    <li><span class="sn">2</span>Masukkan ke dalam Erlenmeyer</li>
+                    <li><span class="sn">3</span>Tambahkan <strong>2 mL</strong> indikator PP</li>
+                    <li><span class="sn">4</span>Titrasi dengan KOH 0,1 N hingga berwarna <strong>pink</strong></li>
+                    <li><span class="sn">5</span>Ulangi <strong>2 kali (duplo)</strong>, catat dan rata-rata</li>
+                </ol>
+                <div class="ib"><strong>Tujuan Blanko:</strong> Mengoreksi volume KOH untuk menetralkan asam pada pelarut itu sendiri, bukan dari sampel.</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Titrasi+Blanko" alt="Titrasi Blanko"><div class="img-cap">Titrasi Larutan Blanko</div></div>`
+    },
+    'step-8': {
+        icon: 'fa-eye-dropper', title: 'Titrasi Sampel',
+        teori: `<h3>Prosedur Titrasi Sampel</h3>
+                <ol class="step-ol">
+                    <li><span class="sn">1</span>Timbang sampel seberat <strong>10 gram</strong> dalam beaker glass</li>
+                    <li><span class="sn">2</span>Masukkan sampel ke dalam Erlenmeyer</li>
+                    <li><span class="sn">3</span>Tambahkan <strong>125 mL</strong> campuran pelarut + <strong>2 mL</strong> indikator PP</li>
+                    <li><span class="sn">4</span>Titrasi dengan KOH 0,1 N hingga berwarna <strong>pink</strong></li>
+                    <li><span class="sn">5</span>Catat volume KOH dan hitung angka asam</li>
+                </ol>
+                <div class="formula">Angka asam = ((A − B) × N × 56,1) / W</div>
+                <p style="font-sizle:.78rem;color:var(--text-subtle);line-height:1.9;margin-top:-4px;">
+                    A = Volume alkali standar yang digunakan dalam titrasi, dinyatakan dalam milimeter &nbsp;·&nbsp; B = Volume alkali standar yang digunakan dalam titrasi blanko, dinyatakan dalam milimeter<br>
+                    N = Konsentrasi alkali standar, dinyatakan dalam Normalitas &nbsp;·&nbsp; W = Berat percontoh, dinyatakan dalam miligram
+                </p>
+                <div class="ib warn"><strong>Catatan:</strong> Jika hasil di rentang 0–1, ulangi dengan menimbang <strong>20 gram</strong> sampel.</div>`,
+        alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Titrasi+Sampel" alt="Titrasi Sampel"><div class="img-cap">Titrasi Pengujian Sampel Minyak Goreng</div></div>`
+    },
+    'step-end': {
+        icon: 'fa-flag-checkered', title: 'Hasil Angka Asam',
+        teori: `<h3>Interpretasi Hasil Pengujian</h3>
+                <p>Pengujian bilangan asam sesuai <strong>SNI 7128:2015</strong> telah selesai dilakukan.</p>`,
+        alat: `<div class="img-wrap" style="border-color:var(--success-bdr)"><img src="https://placehold.co/600x280/f8f8f9/059669?text=Laporan+Akhir" alt="Laporan"><div class="img-cap" style="color:var(--success)">Dokumen Hasil Laporan Uji Bilangan Asam</div></div>`
+    }
+};
+
+/* ═══════════════════════════
+   STATE
+═══════════════════════════ */
+let activeNodeId = null;
+let clickCount = 0, clickTimer;
+
+/* ═══════════════════════════
+   PARTICLES
+═══════════════════════════ */
+(function initParticles() {
+    const box = document.getElementById('particles');
+    const ic  = ['fa-flask','fa-atom','fa-droplet','fa-circle-dot'];
+    const cl  = ['rgba(225,29,72,.2)','rgba(217,119,6,.2)','rgba(5,150,105,.15)'];
+    setInterval(() => {
+        const el = document.createElement('i');
+        el.className = `fa-solid ${ic[Math.floor(Math.random()*ic.length)]} particle`;
+        el.style.cssText = `left:${Math.random()*100}vw;font-size:${Math.random()*7+5}px;color:${cl[Math.floor(Math.random()*cl.length)]};animation-duration:${Math.random()*9+9}s`;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 18000);
+    }, 700);
+})();
+
+
+/* ═══════════════════════════
+   TABS
+═══════════════════════════ */
+function switchTab(tab, btn) {
+    document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+}
+
+/* ═══════════════════════════
+   MARK COMPLETED
+═══════════════════════════ */
+function markDone(id) {
+    const el = document.getElementById(id);
+    if (!el || el.classList.contains('completed')) return;
+    el.classList.add('completed');
+    el.classList.remove('active-next');
+    updateProgress();
+    refreshConnectors();
+}
+
+/* ═══════════════════════════
+   START BUTTON
+═══════════════════════════ */
+function handleStart() {
+    unlockStep('step-1-wrapper', 'step-0');
+}
+
+/* ═══════════════════════════
+   UNLOCK STEP
+═══════════════════════════ */
+function unlockStep(targetId, currentId) {
+    if (currentId) markDone(currentId);
+
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    target.classList.remove('locked');
+
+    if (target.classList.contains('branch-section')) {
+        target.querySelectorAll('.branch-node').forEach(n => {
+            n.classList.remove('locked');
+            n.classList.add('active-next');
+        });
+    } else {
+        target.classList.add('active-next');
+    }
+
+    setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    updateProgress();
+    refreshConnectors();
+}
+
+/* ═══════════════════════════
+   OPEN PANEL
+═══════════════════════════ */
+function openPanel(id) {
+    const el = document.getElementById(id);
+    if (!el || el.classList.contains('locked')) return;
+
+    const data = DB[id];
+    if (!data) return;
+
+    document.getElementById('panelTitle').innerHTML = `<i class="fa-solid ${data.icon}"></i> ${data.title}`;
+    document.getElementById('tab-teori').innerHTML = data.teori;
+    document.getElementById('tab-alat').innerHTML  = data.alat  || '<p style="color:var(--text-subtle);text-align:center;padding:40px 0">Tidak ada gambar untuk tahap ini.</p>';
+
+    document.querySelectorAll('.ptab').forEach((b,i)  => b.classList.toggle('active', i===0));
+    document.querySelectorAll('.tab-pane').forEach((p,i) => p.classList.toggle('active', i===0));
+
+    document.getElementById('sidePanel').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+
+    activeNodeId = id;
+}
+
+/* ═══════════════════════════
+   CLOSE PANEL
+═══════════════════════════ */
+function closePanel() {
+    document.getElementById('sidePanel').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('open');
+
+    if (activeNodeId) {
+        markDone(activeNodeId);
+
+        // Branch 1: all 3 done → unlock step-2
+        if (['step-1a','step-1b','step-1c'].includes(activeNodeId)) {
+            if (['step-1a','step-1b','step-1c'].every(id => document.getElementById(id).classList.contains('completed'))) {
+                document.getElementById('step-1-wrapper').classList.add('done-branch');
+                unlockStep('step-2');
             }
-        };
-
-        let isAlatDone = false;
-        let isBahanDone = false;
-
-        function updateProgress(stepNum) {
-            unlockedSteps.add(stepNum);
-            let effectiveStep = 0;
-            if (unlockedSteps.has('step-1a') && unlockedSteps.has('step-1b')) effectiveStep = 1;
-            if (unlockedSteps.has('step-2')) effectiveStep = 2;
-            if (unlockedSteps.has('step-3')) effectiveStep = 3;
-            if (unlockedSteps.has('step-4')) effectiveStep = 4;
-            if (unlockedSteps.has('step-5')) effectiveStep = 5;
-            if (unlockedSteps.has('step-6')) effectiveStep = 6;
-            if (unlockedSteps.has('step-7')) effectiveStep = 7;
-            if (unlockedSteps.has('step-8')) effectiveStep = 8;
-
-            const percentage = (effectiveStep / totalSteps) * 100;
-            document.getElementById('progressBar').style.width = percentage + '%';
         }
 
-        function removeActivePulse(id) {
-            const el = document.getElementById(id);
-            if(el) el.classList.remove('active-next');
-        }
+        activeNodeId = null;
+    }
 
-        function setCompleted(id) {
-            const el = document.getElementById(id);
-            if(el) {
-                el.classList.add('completed');
-                el.classList.remove('active-next');
-                el.innerHTML = el.innerHTML.replace(/fa-[a-z-]+/g, 'fa-check');
-            }
-        }
+    refreshConnectors();
+    updateProgress();
+}
 
-        function unlockStep1() {
-            setCompleted('step-0');
-            document.getElementById('step-1-container').classList.remove('locked');
-            
-            const step1a = document.getElementById('step-1a');
-            const step1b = document.getElementById('step-1b');
-            step1a.classList.remove('locked');
-            step1a.classList.add('active-next');
-            step1b.classList.remove('locked');
-            step1b.classList.add('active-next');
-            
-            setTimeout(() => { document.getElementById('step-1-container').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
-        }
+/* ═══════════════════════════
+   REFRESH CONNECTORS
+═══════════════════════════ */
+function refreshConnectors() {
+    const map = [
+        { node: 'step-0',         conn: 'conn-0' },
+        { node: 'step-1-wrapper', conn: 'conn-1', branch: true, ids: ['step-1a','step-1b','step-1c'] },
+        { node: 'step-2',         conn: 'conn-2' },
+        { node: 'step-3',         conn: 'conn-3' },
+        { node: 'step-4',         conn: 'conn-4' },
+        { node: 'step-5',         conn: 'conn-5' },
+        { node: 'step-6',         conn: 'conn-6' },
+        { node: 'step-7',         conn: 'conn-7' },
+        { node: 'step-8',         conn: 'conn-8' },
+    ];
+    map.forEach(({ node, conn, branch, ids }) => {
+        const connEl = document.getElementById(conn);
+        if (!connEl) return;
+        const done = branch
+            ? ids.every(id => document.getElementById(id).classList.contains('completed'))
+            : document.getElementById(node).classList.contains('completed');
+        connEl.classList.toggle('done', done);
+    });
+}
 
-        function unlockNext(nextId, currentId) {
-            if (nextId) {
-                const nextEl = document.getElementById(nextId);
-                if (nextEl && nextEl.classList.contains('locked')) {
-                    nextEl.classList.remove('locked');
-                    nextEl.classList.add('active-next');
-                    
-                    if(currentId !== 'step-8') {
-                        setTimeout(() => { nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
-                    }
-                }
-            }
-        }
-
-        function openPanel(currentId, nextId) {
-            const el = document.getElementById(currentId);
-            if (el.classList.contains('locked')) return;
-
-            const data = dataAkademik[currentId];
-            if(data) {
-                document.getElementById('panelTitle').innerHTML = data.title;
-                document.getElementById('panelIcon').innerHTML = data.icon;
-                document.getElementById('panelImgText').innerHTML = data.imgText;
-                document.getElementById('panelBody').innerHTML = data.body;
-                
-                document.getElementById('sidePanel').classList.add('open');
-                setTimeout(() => { document.getElementById('backdrop').classList.add('open'); }, 10);
-            }
-
-            updateProgress(currentId);
-
-            if (currentId === 'step-1a') { isAlatDone = true; setCompleted('step-1a'); } 
-            else if (currentId === 'step-1b') { isBahanDone = true; setCompleted('step-1b'); }
-
-            if (currentId === 'step-1a' || currentId === 'step-1b') {
-                if (isAlatDone && isBahanDone) {
-                    document.getElementById('step-1-container').classList.add('completed-branch');
-                    unlockNext('step-2', 'step-1-container');
-                }
-            } else {
-                setCompleted(currentId);
-                unlockNext(nextId, currentId);
-            }
-            
-            if (currentId === 'step-8') {
-                const step9 = document.getElementById('step-9');
-                step9.classList.remove('locked');
-                step9.classList.add('completed');
-                setTimeout(() => { step9.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
-            }
-        }
-
-        function closePanel() {
-            document.getElementById('sidePanel').classList.remove('open');
-            document.getElementById('backdrop').classList.remove('open');
-        }
-    </script>
+/* ═══════════════════════════
+   PROGRESS
+═══════════════════════════ */
+function updateProgress() {
+    const total = document.querySelectorAll('.main-node, .branch-node').length;
+    const done  = document.querySelectorAll('.main-node.completed, .branch-node.completed').length;
+    const pct   = Math.round(done / total * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = pct + '%';
+    document.getElementById('stepCounter').textContent  = `${done} / ${total}`;
+}
+</script>
 </body>
 </html>
