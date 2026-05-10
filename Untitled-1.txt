@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pemodelan 3D Warisan Majapahit - Candi Tikus | Tugas Akhir Teknik Geomatika ITS</title>
+    <meta name="description" content="Eksplorasi interaktif komparasi pemodelan 3D Candi Tikus menggunakan fotogrametri UAV dan terestrial. Membandingkan performa visual metode 3D Gaussian Splatting (3DGS) dan SfM/MVS untuk dokumentasi cagar budaya Majapahit.">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* === DESIGN TOKENS === */
+        :root {
+            /* Heritage Color Palette */
+            --royal-gold: #d4af37;
+            --royal-gold-light: #f3e5ab;
+            --royal-gold-dark: #b8941f;
+            --majapahit-red: #800000;
+            --majapahit-red-light: #a52a2a;
+            --deep-brown: #2b1d16;
+            --rich-brown: #3d2817;
+            --soft-cream: #faf8f3;
+            --warm-white: #fffef9;
+            --text-dark: #1a1410;
+            --text-muted: #6b5d52;
+            
+            /* Modern Enhancements */
+            --glass-bg: rgba(255, 254, 249, 0.75);
+            --glass-border: rgba(212, 175, 55, 0.2);
+            --shadow-subtle: 0 2px 20px rgba(43, 29, 22, 0.08);
+            --shadow-medium: 0 8px 40px rgba(43, 29, 22, 0.12);
+            --shadow-strong: 0 20px 60px rgba(43, 29, 22, 0.2);
+            
+            /* Typography Scale */
+            --font-display: 'Cinzel', serif;
+            --font-body: 'Crimson Text', serif;
+            --font-alt: 'Cormorant Garamond', serif;
+            
+            /* Spacing Scale */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 2rem;
+            --space-lg: 4rem;
+            --space-xl: 6rem;
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+
+        /* === RESET & FOUNDATION === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--soft-cream);
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-size: 18px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--deep-brown);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--royal-gold), var(--royal-gold-dark));
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--royal-gold);
+        }
+
+        /* Utility Classes */
+        .no-scroll {
+            overflow: hidden !important;
+            height: 100vh !important;
+        }
+
+        /* Focus States for Accessibility */
+        a:focus, button:focus {
+            outline: 3px solid var(--royal-gold);
+            outline-offset: 4px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* === LOADING SCREEN === */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a110d 0%, #2b1d16 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s;
+        }
+
+        .loader-ornament {
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--royal-gold);
+            border-radius: 50%;
+            position: relative;
+            opacity: 0;
+            animation: ornamentReveal 1.5s ease-out forwards;
+        }
+
+        .loader-ornament::before,
+        .loader-ornament::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid var(--royal-gold);
+            border-radius: 50%;
+        }
+
+        .loader-ornament::before {
+            width: 70px;
+            height: 70px;
+            opacity: 0.6;
+        }
+
+        .loader-ornament::after {
+            width: 40px;
+            height: 40px;
+            opacity: 0.3;
+        }
+
+        .loader-logo {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            color: var(--royal-gold);
+            letter-spacing: 12px;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: 30px;
+            opacity: 0;
+            animation: textReveal 1.5s ease-out 0.3s forwards;
+            font-weight: 700;
+        }
+
+        .loader-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            margin-top: 15px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 0 25px;
+            max-width: 500px;
+            opacity: 0;
+            animation: textReveal 1.5s ease-out 0.6s forwards;
+            font-family: var(--font-alt);
+        }
+
+        .loader-line-container {
+            width: 200px;
+            height: 2px;
+            background: rgba(212, 175, 55, 0.1);
+            margin-top: 40px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .loader-line {
+            position: absolute;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--royal-gold), transparent);
+            animation: loadingProgress 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes ornamentReveal {
+            0% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+            100% { opacity: 1; transform: scale(1) rotate(360deg); }
+        }
+
+        @keyframes textReveal {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @keyframes loadingProgress {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* === NAVIGATION === */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(43, 29, 22, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        nav.scrolled {
+            padding: 12px 5%;
+            background: rgba(43, 29, 22, 0.95);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            color: var(--royal-gold);
+            font-weight: 700;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 4px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-family: var(--font-alt);
+            font-weight: 600;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--royal-gold), transparent);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+
+        .nav-links a:hover {
+            color: var(--royal-gold);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a:hover::before {
+            width: 100%;
+        }
+
+        .institution-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .combined-logo-img {
+            height: 50px;
+            width: auto;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+            transition: all 0.3s ease;
+        }
+
+        .combined-logo-img:hover {
+            transform: scale(1.08) translateY(-2px);
+            filter: drop-shadow(0 8px 20px rgba(212, 175, 55, 0.4));
+        }
+
+        /* === HERO SECTION === */
+        header {
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(
+                135deg,
+                rgba(26, 17, 13, 0.7) 0%,
+                rgba(43, 29, 22, 0.85) 50%,
+                rgba(26, 17, 13, 0.95) 100%
+            ),
+            url('img/Candi_Tikus.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(26, 17, 13, 0.6) 100%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            text-align: center;
+            color: white;
+            z-index: 10;
+            max-width: 1200px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .hero-ornament {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--royal-gold), transparent);
+            margin: 0 auto 30px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.7s forwards;
+            line-height: 1.2;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-alt);
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--royal-gold-light);
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.9s forwards;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .hero-description {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            color: rgba(255, 255, 255, 0.9);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.1s forwards;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            background: linear-gradient(135deg, var(--royal-gold) 0%, var(--royal-gold-dark) 100%);
+            color: var(--deep-brown);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            border-radius: var(--radius-md);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            font-family: var(--font-alt);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.3s forwards;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 50px rgba(212, 175, 55, 0.5);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--royal-gold-light);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.5s forwards, bounce 2s infinite 2s;
+            font-family: var(--font-alt);
+        }
+
+        .scroll-indicator i {
+            display: block;
+            margin-top: 10px;
+            font-size: 1.5rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* === SECTION STYLES === */
+        section {
+            padding: var(--space-xl) 5%;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .section-ornament {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--royal-gold), transparent);
+            margin: 0 auto 20px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: var(--deep-brown);
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .section-subtitle {
+            font-family: var(--font-alt);
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+            font-style: italic;
+        }
+
+        /* Dark Sections */
+        .bg-dark {
+            background: linear-gradient(135deg, var(--deep-brown) 0%, var(--rich-brown) 100%);
+            color: var(--warm-white);
+        }
+
+        .bg-dark .section-title {
+            color: var(--royal-gold-light);
+        }
+
+        .bg-dark .section-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* === ABOUT SECTION === */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .about-text h3 {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            color: var(--royal-gold);
+            margin-bottom: var(--space-md);
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .about-text p {
+            margin-bottom: var(--space-sm);
+            line-height: 1.9;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .about-image {
+            position: relative;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-strong);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, transparent 100%);
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .about-image:hover::before {
+            opacity: 1;
+        }
+
+        .about-image:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(212, 175, 55, 0.3);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .about-image:hover img {
+            transform: scale(1.05);
+        }
+
+        /* === METHOD CARDS === */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-md);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .method-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--royal-gold), var(--majapahit-red));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .method-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .method-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-strong);
+            background: var(--warm-white);
+        }
+
+        .method-icon {
+            font-size: 3rem;
+            color: var(--royal-gold);
+            margin-bottom: var(--space-md);
+            display: block;
+            transition: all 0.4s ease;
+        }
+
+        .method-card:hover .method-icon {
+            transform: scale(1.1) rotate(5deg);
+            color: var(--majapahit-red);
+        }
+
+        .method-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--deep-brown);
+            margin-bottom: var(--space-sm);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .method-card p {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* === VISUALIZATION SECTION === */
+        .vis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--space-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .vis-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-medium);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .vis-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .vis-card:hover::after {
+            opacity: 1;
+        }
+
+        .vis-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 30px 80px rgba(43, 29, 22, 0.25);
+        }
+
+        .vis-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .vis-card:hover .vis-image {
+            transform: scale(1.08);
+        }
+
+        .vis-content {
+            padding: var(--space-md);
+        }
+
+        .vis-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, var(--royal-gold), var(--royal-gold-dark));
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: var(--space-sm);
+            font-family: var(--font-alt);
+        }
+
+        .vis-content h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            color: var(--deep-brown);
+            margin-bottom: var(--space-sm);
+            font-weight: 600;
+        }
+
+        .vis-content p {
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+            line-height: 1.7;
+        }
+
+        .vis-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--deep-brown);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            font-family: var(--font-alt);
+        }
+
+        .vis-button:hover {
+            background: var(--royal-gold);
+            color: var(--deep-brown);
+            transform: translateX(5px);
+        }
+
+        /* === GALLERY === */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-md);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-medium);
+            transition: all 0.4s ease;
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(43, 29, 22, 0.8) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+        }
+
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: var(--space-md);
+            color: white;
+            font-family: var(--font-alt);
+            font-size: 1.1rem;
+            font-weight: 600;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+            z-index: 2;
+        }
+
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+
+        /* === MODAL STYLES === */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 17, 13, 0.95);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--warm-white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--royal-gold);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            background: var(--majapahit-red);
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-md);
+            border-bottom: 2px solid var(--royal-gold-light);
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--deep-brown);
+            margin-bottom: var(--space-sm);
+            font-weight: 700;
+        }
+
+        .modal-desc {
+            color: var(--text-muted);
+            font-family: var(--font-alt);
+        }
+
+        .iteration-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .iteration-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            transition: all 0.3s ease;
+        }
+
+        .iteration-item:hover {
+            background: white;
+            box-shadow: var(--shadow-medium);
+            transform: translateX(5px);
+        }
+
+        .iteration-item strong {
+            display: block;
+            margin-bottom: var(--space-sm);
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+        }
+
+        .platform-links {
+            display: flex;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+        }
+
+        .platform-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 20px;
+            text-align: center;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-family: var(--font-alt);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-sp {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+        }
+
+        .btn-sp:hover {
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-cs {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white;
+        }
+
+        .btn-cs:hover {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Image Modal */
+        #image-modal {
+            z-index: 3000;
+        }
+
+        .modal-img-content {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 50px 150px rgba(0, 0, 0, 0.5);
+            animation: imageZoomIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes imageZoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #img-caption {
+            color: white;
+            text-align: center;
+            padding: var(--space-md);
+            font-family: var(--font-alt);
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+
+        /* === FOOTER === */
+        footer {
+            background: linear-gradient(135deg, var(--deep-brown) 0%, #1a110d 100%);
+            color: white;
+            padding: var(--space-xl) 5% var(--space-md);
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-lg);
+            max-width: 1400px;
+            margin: 0 auto var(--space-lg);
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            color: var(--royal-gold);
+            font-size: 1.5rem;
+            margin-bottom: var(--space-md);
+            letter-spacing: 3px;
+            font-weight: 700;
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-alt);
+            color: var(--royal-gold-light);
+            margin-bottom: var(--space-sm);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .footer-col p {
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--royal-gold);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--royal-gold);
+            color: var(--deep-brown);
+            transform: translateY(-5px) rotate(360deg);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: var(--space-md);
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            font-family: var(--font-alt);
+            letter-spacing: 1px;
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media screen and (max-width: 768px) {
+            :root {
+                --space-xl: 3rem;
+                --space-lg: 2rem;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .nav-links a {
+                font-size: 0.75rem;
+            }
+
+            .combined-logo-img {
+                height: 35px;
+            }
+
+            .about-content,
+            .footer-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                letter-spacing: 4px;
+            }
+
+            .method-grid,
+            .vis-grid,
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                background-attachment: scroll;
+            }
+
+            .platform-btn {
+                min-width: 100%;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .logo {
+                font-size: 1rem;
+            }
+
+            .nav-links a {
+                font-size: 0.7rem;
+                gap: 10px;
+            }
+
+            section {
+                padding: var(--space-lg) 5%;
+            }
+        }
+    </style>
+</head>
+<body class="no-scroll">
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-ornament"></div>
+        <div class="loader-logo">MAJAPAHIT</div>
+        <div class="loader-text">Warisan Digital Candi Tikus</div>
+        <div class="loader-line-container">
+            <div class="loader-line"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <i class="fas fa-landmark"></i>
+            CANDI TIKUS
+        </div>
+        <div class="nav-links">
+            <a href="#tentang">Tentang</a>
+            <a href="#metode">Metode</a>
+            <a href="#visualisasi">Visualisasi</a>
+            <a href="#galeri">Galeri</a>
+        </div>
+        <div class="institution-wrapper">
+            <img src="img/ITS_GEOMATIKA.png" alt="ITS Geomatika" class="combined-logo-img">
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header>
+        <div class="hero-content">
+            <div class="hero-ornament"></div>
+            <h1 class="hero-title">Candi Tikus</h1>
+            <p class="hero-subtitle">Warisan Majapahit dalam Era Digital</p>
+            <p class="hero-description">
+                Eksplorasi inovatif pemodelan 3D menggunakan teknologi fotogrametri UAV dan terestrial. 
+                Membandingkan metode 3D Gaussian Splatting (3DGS) dengan SfM/MVS untuk dokumentasi cagar budaya.
+            </p>
+            <a href="#visualisasi" class="cta-button">Jelajahi Model 3D</a>
+            <div class="scroll-indicator">
+                Scroll untuk Menjelajah
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section id="tentang" class="bg-dark">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-ornament"></div>
+            <h2 class="section-title">Tentang Penelitian</h2>
+            <p class="section-subtitle">
+                Mendokumentasikan warisan budaya Majapahit melalui teknologi pemodelan 3D terkini
+            </p>
+        </div>
+        <div class="about-content">
+            <div class="about-text" data-aos="fade-right">
+                <h3>Latar Belakang</h3>
+                <p>
+                    Candi Tikus merupakan salah satu peninggalan bersejarah dari Kerajaan Majapahit yang terletak di 
+                    Trowulan, Jawa Timur. Sebagai bagian dari upaya pelestarian cagar budaya, penelitian ini mengeksplorasi 
+                    teknologi pemodelan 3D untuk mendokumentasikan struktur candi secara digital.
+                </p>
+                <p>
+                    Penelitian ini membandingkan dua metode pemodelan 3D: metode tradisional Structure from Motion/Multi-View 
+                    Stereo (SfM/MVS) dan metode terkini 3D Gaussian Splatting (3DGS). Kedua metode diaplikasikan pada data 
+                    fotogrametri UAV dan terestrial dengan kondisi perairan yang berbeda (kering dan tergenang).
+                </p>
+                <p>
+                    Melalui komparasi visual dan teknis, penelitian ini bertujuan mengidentifikasi metode terbaik untuk 
+                    dokumentasi digital cagar budaya, terutama dalam konteks struktur dengan kompleksitas geometri tinggi.
+                </p>
+            </div>
+            <div class="about-image" data-aos="fade-left">
+                <img src="img/Candi_Tikus.jpeg" alt="Candi Tikus">
+            </div>
+        </div>
+    </section>
+
+    <!-- Method Section -->
+    <section id="metode">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-ornament"></div>
+            <h2 class="section-title">Metode Penelitian</h2>
+            <p class="section-subtitle">
+                Dua pendekatan inovatif dalam pemodelan 3D cagar budaya
+            </p>
+        </div>
+        <div class="method-grid">
+            <div class="method-card" data-aos="fade-up" data-aos-delay="100">
+                <i class="fas fa-camera method-icon"></i>
+                <h3>SfM/MVS</h3>
+                <p>
+                    Structure from Motion dan Multi-View Stereo adalah teknik fotogrametri tradisional yang 
+                    merekonstruksi geometri 3D dari sekumpulan foto 2D. Metode ini menghasilkan point cloud 
+                    dan mesh yang detail dengan akurasi geometri tinggi.
+                </p>
+            </div>
+            <div class="method-card" data-aos="fade-up" data-aos-delay="200">
+                <i class="fas fa-cubes method-icon"></i>
+                <h3>3D Gaussian Splatting</h3>
+                <p>
+                    3D Gaussian Splatting (3DGS) adalah teknik terkini yang merepresentasikan scene 3D sebagai 
+                    kumpulan Gaussian splats. Metode ini menawarkan rendering real-time dengan kualitas visual 
+                    photorealistic, cocok untuk visualisasi interaktif.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visualization Section -->
+    <section id="visualisasi" class="bg-dark">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-ornament"></div>
+            <h2 class="section-title">Visualisasi Model 3D</h2>
+            <p class="section-subtitle">
+                Jelajahi model 3D Candi Tikus dari berbagai metode dan kondisi
+            </p>
+        </div>
+        <div class="vis-grid">
+            <!-- SfM Card - Kering -->
+            <div class="vis-card" data-aos="fade-up" data-aos-delay="100">
+                <img src="img/Kering.jpeg" alt="Model SfM Kering" class="vis-image">
+                <div class="vis-content">
+                    <span class="vis-badge">SfM/MVS</span>
+                    <h3>Model Kering</h3>
+                    <p>
+                        Model fotogrametri tradisional menggunakan metode SfM/MVS pada kondisi candi dalam keadaan kering.
+                        Menampilkan detail geometri dan tekstur yang akurat.
+                    </p>
+                    <a href="sfm-kering.html" class="vis-button">
+                        <i class="fas fa-eye"></i> Lihat Model
+                    </a>
+                </div>
+            </div>
+
+            <!-- SfM Card - Air -->
+            <div class="vis-card" data-aos="fade-up" data-aos-delay="200">
+                <img src="img/Air.jpeg" alt="Model SfM Tergenang" class="vis-image">
+                <div class="vis-content">
+                    <span class="vis-badge">SfM/MVS</span>
+                    <h3>Model Tergenang</h3>
+                    <p>
+                        Model fotogrametri SfM/MVS pada kondisi candi tergenang air. Menunjukkan tantangan dan 
+                        adaptasi metode pada kondisi berbeda.
+                    </p>
+                    <a href="sfm-air.html" class="vis-button">
+                        <i class="fas fa-eye"></i> Lihat Model
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3DGS Card - Kering -->
+            <div class="vis-card" data-aos="fade-up" data-aos-delay="300">
+                <img src="img/Kering.jpeg" alt="Model 3DGS Kering" class="vis-image">
+                <div class="vis-content">
+                    <span class="vis-badge" style="background: linear-gradient(135deg, #84cc16, #65a30d);">3D Gaussian Splatting</span>
+                    <h3>Model Kering</h3>
+                    <p>
+                        Model 3D Gaussian Splatting pada kondisi kering dengan berbagai tingkat iterasi pelatihan. 
+                        Rendering real-time dengan kualitas photorealistic.
+                    </p>
+                    <button onclick="openModal('modal-iterasi-kering')" class="vis-button">
+                        <i class="fas fa-sliders-h"></i> Pilih Iterasi
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3DGS Card - Air -->
+            <div class="vis-card" data-aos="fade-up" data-aos-delay="400">
+                <img src="img/Air.jpeg" alt="Model 3DGS Tergenang" class="vis-image">
+                <div class="vis-content">
+                    <span class="vis-badge" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);">3D Gaussian Splatting</span>
+                    <h3>Model Tergenang</h3>
+                    <p>
+                        Model 3D Gaussian Splatting pada kondisi tergenang dengan variasi iterasi. 
+                        Menampilkan kemampuan metode dalam kondisi menantang.
+                    </p>
+                    <button onclick="openModal('modal-iterasi-air')" class="vis-button">
+                        <i class="fas fa-sliders-h"></i> Pilih Iterasi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="galeri">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-ornament"></div>
+            <h2 class="section-title">Galeri Dokumentasi</h2>
+            <p class="section-subtitle">
+                Koleksi visual dari proses penelitian dan hasil pemodelan
+            </p>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="100" 
+                 onclick="openImageModal('img/Candi_Tikus.jpeg', 'Candi Tikus - Tampak Utama')">
+                <img src="img/Candi_Tikus.jpeg" alt="Candi Tikus">
+                <div class="gallery-caption">Candi Tikus - Tampak Utama</div>
+            </div>
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="200"
+                 onclick="openImageModal('img/Kering.jpeg', 'Kondisi Kering')">
+                <img src="img/Kering.jpeg" alt="Kondisi Kering">
+                <div class="gallery-caption">Kondisi Kering</div>
+            </div>
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="300"
+                 onclick="openImageModal('img/Air.jpeg', 'Kondisi Tergenang')">
+                <img src="img/Air.jpeg" alt="Kondisi Tergenang">
+                <div class="gallery-caption">Kondisi Tergenang</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Iterasi Kering -->
+    <div id="modal-iterasi-kering" class="custom-modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('modal-iterasi-kering')" aria-label="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="modal-header">
+                <h3 class="modal-title" style="color: #84cc16;">Model 3DGS - Kering</h3>
+                <p class="modal-desc">Pilih jumlah iterasi dan platform visualisasi</p>
+            </div>
+            <div class="iteration-list">
+                <div class="iteration-item">
+                    <strong style="color: #84cc16;"><i class="fa-solid fa-sun"></i> 5K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="kering-5k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="kering-5k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+                <div class="iteration-item">
+                    <strong style="color: #84cc16;"><i class="fa-solid fa-sun"></i> 10K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="kering-10k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="kering-10k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+                <div class="iteration-item">
+                    <strong style="color: #84cc16;"><i class="fa-solid fa-sun"></i> 15K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="kering-15k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="kering-15k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+                <div class="iteration-item">
+                    <strong style="color: #84cc16;"><i class="fa-solid fa-sun"></i> 20K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="kering-20k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="kering-20k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Iterasi Air -->
+    <div id="modal-iterasi-air" class="custom-modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('modal-iterasi-air')" aria-label="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="modal-header">
+                <h3 class="modal-title" style="color: #0088cc;">Model 3DGS - Tergenang</h3>
+                <p class="modal-desc">Pilih jumlah iterasi dan platform visualisasi</p>
+            </div>
+            <div class="iteration-list">
+                <div class="iteration-item">
+                    <strong style="color: #0088cc;"><i class="fa-solid fa-water"></i> 5K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="air-5k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="air-5k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+                <div class="iteration-item">
+                    <strong style="color: #0088cc;"><i class="fa-solid fa-water"></i> 10K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="air-10k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="air-10k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+                <div class="iteration-item">
+                    <strong style="color: #0088cc;"><i class="fa-solid fa-water"></i> 15K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="air-15k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="air-15k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+                <div class="iteration-item">
+                    <strong style="color: #0088cc;"><i class="fa-solid fa-water"></i> 20K Iterasi</strong>
+                    <div class="platform-links">
+                        <a href="air-20k-supersplat.html" class="platform-btn btn-sp">
+                            <i class="fa-solid fa-cube"></i> SuperSplat
+                        </a>
+                        <a href="air-20k-cesium.html" class="platform-btn btn-cs">
+                            <i class="fa-solid fa-earth-asia"></i> Cesium ion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal (Lightbox) -->
+    <div id="image-modal" class="custom-modal">
+        <span class="close-modal" onclick="closeImageModal()" style="color: white; font-size: 2rem;">
+            <i class="fa-solid fa-xmark"></i>
+        </span>
+        <img class="modal-img-content" id="expanded-img">
+        <div id="img-caption"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container" data-aos="fade-up">
+            <div class="footer-col">
+                <h3 class="footer-logo">MAJAPAHIT DIGITAL ARCHIVE</h3>
+                <div class="footer-info-group">
+                    <p>
+                        Teknik Geomatika<br>
+                        Fakultas Teknik Sipil, Perencanaan, dan Kebumian<br>
+                        <strong>Institut Teknologi Sepuluh Nopember Surabaya</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Peneliti / Mahasiswa</h4>
+                <p>
+                    <strong>Abdullah Rachmat Sugi</strong><br>
+                    NRP. 5016221064
+                </p>
+                <div class="social-icons">
+                    <a href="mailto:rachmatsugi32@gmail.com" class="social-link" title="Email" aria-label="Email">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+                    <a href="https://www.instagram.com/rachmat.ars_" target="_blank" class="social-link" title="Instagram" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://linkedin.com/in/rachmatsugi" target="_blank" class="social-link" title="LinkedIn" aria-label="LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Dosen Pembimbing</h4>
+                <p>
+                    1. <strong>Dr. Filsa Bioresita, S.T., M.T.</strong><br>
+                    2. <strong>Husnul Hidayat, S.T., M.T.</strong>
+                </p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            &copy; 2026 Abdullah Rachmat Sugi. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS (Animation on Scroll)
+        AOS.init({ 
+            duration: 1000,
+            once: true,
+            offset: 100,
+            easing: 'ease-out-cubic'
+        });
+
+        // Loading Screen Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+                document.documentElement.classList.remove('no-scroll');
+                document.body.classList.remove('no-scroll');
+            }, 2500);
+        });
+
+        // Navbar Scroll Effect
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth Scroll for Navigation Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = "flex";
+            document.body.classList.add('no-scroll');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = "none";
+            document.body.classList.remove('no-scroll');
+        }
+
+        // Image Modal (Lightbox)
+        function openImageModal(src, altText) {
+            const modal = document.getElementById('image-modal');
+            const img = document.getElementById('expanded-img');
+            const caption = document.getElementById('img-caption');
+            
+            modal.style.display = "flex";
+            img.src = src;
+            caption.innerHTML = altText;
+            document.body.classList.add('no-scroll');
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('image-modal');
+            modal.style.display = "none";
+            document.body.classList.remove('no-scroll');
+        }
+
+        // Close Modal on Escape Key
+        document.addEventListener('keydown', (event) => {
+            if (event.key === "Escape") {
+                const imageModal = document.getElementById('image-modal');
+                const iterasiKering = document.getElementById('modal-iterasi-kering');
+                const iterasiAir = document.getElementById('modal-iterasi-air');
+                
+                if (imageModal.style.display === "flex") {
+                    closeImageModal();
+                }
+                if (iterasiKering.style.display === "flex") {
+                    closeModal('modal-iterasi-kering');
+                }
+                if (iterasiAir.style.display === "flex") {
+                    closeModal('modal-iterasi-air');
+                }
+            }
+        });
+
+        // Close Modal on Outside Click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('custom-modal')) {
+                event.target.style.display = "none";
+                document.body.classList.remove('no-scroll');
+            }
+        }
+
+        // Parallax Effect for Hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const header = document.querySelector('header');
+            if (header) {
+                header.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Add hover sound effect (optional - uncomment if you want)
+        // const hoverSound = new Audio('path/to/hover-sound.mp3');
+        // document.querySelectorAll('.method-card, .vis-card, .gallery-item').forEach(item => {
+        //     item.addEventListener('mouseenter', () => {
+        //         hoverSound.currentTime = 0;
+        //         hoverSound.play();
+        //     });
+        // });
+    </script>
+</body>
+</html>

@@ -96,7 +96,7 @@
         }
 
         /* ═══════════════════════════════════════════════
-           HEADER
+            HEADER
         ══════════════════════════════════════════════ */
         .site-header {
             background: var(--surface);
@@ -185,7 +185,7 @@
         .std-year { font-size: .72rem; color: var(--text-subtle); }
 
         /* ═══════════════════════════════════════════════
-           PROGRESS BAR
+            PROGRESS BAR
         ══════════════════════════════════════════════ */
         .progress-bar-wrap {
             background: var(--surface);
@@ -251,7 +251,7 @@
         }
 
         /* ═══════════════════════════════════════════════
-           FLOWCHART WRAPPER
+            FLOWCHART WRAPPER
         ══════════════════════════════════════════════ */
         .flowchart {
             display: flex; flex-direction: column;
@@ -284,7 +284,7 @@
         .seq-connector.done::after { border-top-color: var(--success); }
 
         /* ═══════════════════════════════════════════════
-           MAIN NODE (sequential step)
+            MAIN NODE (sequential step)
         ══════════════════════════════════════════════ */
         .main-node {
             width: 100%;
@@ -398,7 +398,7 @@
         .main-node.completed .ni-arrow { display: none; }
 
         /* ═══════════════════════════════════════════════
-           PARALLEL / BRANCH SECTION
+            PARALLEL / BRANCH SECTION
         ══════════════════════════════════════════════ */
         .branch-section {
             width: 100%;
@@ -494,7 +494,7 @@
         .branch-node.completed .bn-check { display: flex; }
 
         /* ═══════════════════════════════════════════════
-           SIDE PANEL
+            SIDE PANEL
         ══════════════════════════════════════════════ */
         .panel-overlay {
             position: fixed; inset: 0;
@@ -676,7 +676,7 @@
         }
 
         /* ═══════════════════════════════════════════════
-           TOAST
+            TOAST
         ══════════════════════════════════════════════ */
         .toast {
             position: fixed; bottom: -70px; left: 50%;
@@ -697,7 +697,7 @@
         .toast.show { bottom: 30px; }
 
         /* ═══════════════════════════════════════════════
-           FOOTER
+            FOOTER
         ══════════════════════════════════════════════ */
         .site-footer {
             margin-top: 80px;
@@ -783,7 +783,7 @@
         }
 
         /* ═══════════════════════════════════════════════
-           RESPONSIVE
+            RESPONSIVE
         ══════════════════════════════════════════════ */
         @media (max-width: 660px) {
             .page { padding: 28px 14px 80px; }
@@ -1007,7 +1007,7 @@
                 <div class="footer-sec-title" style="margin-bottom:10px;">Analis Data</div>
                 <div class="footer-avatar">DOS</div>
                 <div class="footer-name">Dian Okti Sulistiowati</div>
-                <div class="footer-nim">NIM. [Isi NIM Anda]</div>
+                <div class="footer-nim">NIM. 23030234099</div>
                 <div class="footer-socials">
                     <a href="#" class="soc-btn"><i class="fa-solid fa-envelope"></i></a>
                     <a href="#" class="soc-btn"><i class="fa-brands fa-instagram"></i></a>
@@ -1016,9 +1016,9 @@
             </div>
 
             <div class="footer-right">
-                <div class="footer-sec-title">Dewan Pembimbing</div>
+                <div class="footer-sec-title">Pembimbing</div>
                 <div class="footer-adv">
-                    <span class="footer-adv-name">[Nama Dosen Pembimbing], M.Si.</span>
+                    <span class="footer-adv-name">Dr. Amaria, M.Si.</span>
                     <span class="footer-adv-role">Pembimbing Kampus — UNESA</span>
                 </div>
                 <div class="footer-adv">
@@ -1059,9 +1059,6 @@
     </div>
 </div>
 
-<div class="toast" id="secretToast">
-    <i class="fa-solid fa-heart"></i> Rahasia Ditemukan! Semangat Analisis Data!
-</div>
 
 <script>
 /* ═══════════════════════════
@@ -1126,7 +1123,7 @@ const DB = {
         icon: 'fa-flask', title: 'Pembuatan Larutan KOH 0,1 N',
         teori: `<h3>Prosedur Pembuatan</h3>
                 <ol class="step-ol">
-                    <li><span class="sn">1</span>Timbang KOH sebanyak <strong>6 gram</strong> menggunakan kaca arloji</li>
+                    <li><span class="sn">1</span>Timbang KOH sebanyak <strong>&plusmn; 6 gram</strong> menggunakan kaca arloji</li>
                     <li><span class="sn">2</span>Masukkan ke dalam beaker glass, larutkan dengan aquadest</li>
                     <li><span class="sn">3</span>Pindahkan ke labu ukur <strong>1000 mL</strong></li>
                     <li><span class="sn">4</span>Bilas beaker glass hingga <strong>3×</strong> dengan aquadest</li>
@@ -1140,7 +1137,7 @@ const DB = {
         icon: 'fa-atom', title: 'Pembuatan Larutan KHP 0,1 N',
         teori: `<h3>Prosedur Pembuatan</h3>
                 <ol class="step-ol">
-                    <li><span class="sn">1</span>Timbang KHP sebanyak <strong>2 gram</strong> menggunakan kaca arloji</li>
+                    <li><span class="sn">1</span>Timbang KHP sebanyak <strong>&plusmn; 2 gram</strong> menggunakan kaca arloji</li>
                     <li><span class="sn">2</span>Masukkan ke dalam beaker glass, larutkan dengan aquadest</li>
                     <li><span class="sn">3</span>Pindahkan ke labu ukur <strong>100 mL</strong></li>
                     <li><span class="sn">4</span>Bilas beaker glass hingga <strong>3×</strong> dengan aquadest</li>
@@ -1154,10 +1151,10 @@ const DB = {
         icon: 'fa-droplet', title: 'Pembuatan Indikator PP 1%',
         teori: `<h3>Prosedur Pembuatan</h3>
                 <ol class="step-ol">
-                    <li><span class="sn">1</span>Timbang PP sebanyak <strong>0,5 gram</strong> dengan kaca arloji</li>
+                    <li><span class="sn">1</span>Timbang PP sebanyak <strong>&plusmn; 0,5 gram</strong> dengan kaca arloji</li>
                     <li><span class="sn">2</span>Masukkan ke dalam beaker glass</li>
                     <li><span class="sn">3</span>Larutkan dengan <strong>25 mL ethanol</strong>, aduk hingga jernih</li>
-                    <li><span class="sn">4</span>Tambahkan <strong>25 mL aquadest</strong></li>
+                    <li><span class="sn">4</span>Tambahkan aquadest <strong>ad 50 mL</strong></li>
                     <li><span class="sn">5</span>Homogenkan kembali</li>
                 </ol>
                 <div class="ib ok"><strong>Hasil:</strong> Indikator PP 1% siap digunakan (total vol. 50 mL)</div>`,
@@ -1165,11 +1162,11 @@ const DB = {
     },
     'step-5': {
         icon: 'fa-vial', title: 'Pembuatan Larutan IPA + Toluene 1:1',
-        teori: `<h3>Prosedur Pembuatan</h3>
+        teori: `<h3>Prosedur Pembuatan (Per Resep / 1 Sampel)</h3>
                 <ol class="step-ol">
-                    <li><span class="sn">1</span>Ambil IPA sebanyak <strong>500 mL</strong></li>
-                    <li><span class="sn">2</span>Masukkan ke dalam labu ukur 1000 mL</li>
-                    <li><span class="sn">3</span>Ambil Toluene sebanyak <strong>500 mL</strong></li>
+                    <li><span class="sn">1</span>Ambil IPA sebanyak <strong>250 mL</strong></li>
+                    <li><span class="sn">2</span>Masukkan ke dalam labu ukur <strong>500 mL</strong></li>
+                    <li><span class="sn">3</span>Ambil Toluene sebanyak <strong>250 mL</strong></li>
                     <li><span class="sn">4</span>Gabungkan dalam labu ukur yang sama, homogenkan</li>
                 </ol>
                 <div class="ib warn"><strong><i class="fa-solid fa-fire"></i> Keselamatan Kerja</strong><br>Kedua bahan sangat mudah terbakar. Lakukan di dalam lemari asam!</div>`,
@@ -1206,18 +1203,20 @@ const DB = {
         icon: 'fa-eye-dropper', title: 'Titrasi Sampel',
         teori: `<h3>Prosedur Titrasi Sampel</h3>
                 <ol class="step-ol">
-                    <li><span class="sn">1</span>Timbang sampel seberat <strong>10 gram</strong> dalam beaker glass</li>
+                    <li><span class="sn">1</span>Timbang sampel seberat <strong>&plusmn; 10 gram</strong> dalam beaker glass</li>
                     <li><span class="sn">2</span>Masukkan sampel ke dalam Erlenmeyer</li>
                     <li><span class="sn">3</span>Tambahkan <strong>125 mL</strong> campuran pelarut + <strong>2 mL</strong> indikator PP</li>
                     <li><span class="sn">4</span>Titrasi dengan KOH 0,1 N hingga berwarna <strong>pink</strong></li>
                     <li><span class="sn">5</span>Catat volume KOH dan hitung angka asam</li>
                 </ol>
                 <div class="formula">Angka asam = ((A − B) × N × 56,1) / W</div>
-                <p style="font-sizle:.78rem;color:var(--text-subtle);line-height:1.9;margin-top:-4px;">
-                    A = Volume alkali standar yang digunakan dalam titrasi, dinyatakan dalam milimeter &nbsp;·&nbsp; B = Volume alkali standar yang digunakan dalam titrasi blanko, dinyatakan dalam milimeter<br>
-                    N = Konsentrasi alkali standar, dinyatakan dalam Normalitas &nbsp;·&nbsp; W = Berat percontoh, dinyatakan dalam miligram
+                <p style="font-size:.78rem;color:var(--text-subtle);line-height:1.9;margin-top:-4px;">
+                    A = Volume alkali standar yang digunakan dalam titrasi (mL) &nbsp;·&nbsp; B = Volume alkali standar dalam titrasi blanko (mL)<br>
+                    N = Konsentrasi alkali standar (Normalitas) &nbsp;·&nbsp; W = Berat percontoh (gram)
                 </p>
-                <div class="ib warn"><strong>Catatan:</strong> Jika hasil di rentang 0–1, ulangi dengan menimbang <strong>20 gram</strong> sampel.</div>`,
+                <div class="ib warn"><strong><i class="fa-solid fa-circle-exclamation"></i> Catatan Penting:</strong><br>
+                • Jika hasil di rentang 0–1, ulangi dengan menimbang <strong>&plusmn; 20 gram</strong> sampel.<br>
+                • Jika keterbatasan sampel, maka penimbangan titrasi pertama (simplo) menimbang sampel sebanyak <strong>&plusmn; 1 gram</strong>.</div>`,
         alat: `<div class="img-wrap"><img src="https://placehold.co/600x280/f8f8f9/e11d48?text=Titrasi+Sampel" alt="Titrasi Sampel"><div class="img-cap">Titrasi Pengujian Sampel Minyak Goreng</div></div>`
     },
     'step-end': {
